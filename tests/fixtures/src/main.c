@@ -5,6 +5,7 @@
  * "sprite" moves one sprite with the sprite engine.
  * "dma" sends tiles and a tilemap row through the DMA queue every frame.
  * "lz4w" and "aplib" draw the same image from a compressed resource.
+ * "addresserror", "illegal" and "zerodivide" crash after FIXTURE_CRASH frames.
  * "probe" adds FIXTURE_PROBE bytes of retained data, to check the measurement.
  * "hang" never waits for VBlank, to check that the emulator run reports it.
  */
@@ -48,6 +49,20 @@ static void sendFrame(u16 shift)
 /* Frames completed. volatile, so checks can find it and LTO cannot drop it. */
 volatile u32 fixtureFrames;
 
+#ifdef FIXTURE_CRASH
+static void crash(void)
+{
+#if FIXTURE_CRASH == 1
+    /* word read at an odd address */
+    asm volatile ("move.w 0x00FF0001, %%d0" : : : "d0");
+#elif FIXTURE_CRASH == 2
+    asm volatile ("illegal");
+#else
+    asm volatile ("moveq #0, %%d0\n\tdivu.w %%d0, %%d0" : : : "d0");
+#endif
+}
+#endif
+
 #ifdef FIXTURE_INPUT
 volatile u16 fixtureButtons;    /* buttons down in the last frame */
 volatile u16 fixtureSeen;       /* every button seen since boot */
@@ -85,6 +100,10 @@ int main(bool hardReset)
         while (TRUE);
 #endif
         fixtureFrames++;
+#ifdef FIXTURE_CRASH
+        if (fixtureFrames == 60)
+            crash();
+#endif
 #ifdef FIXTURE_INPUT
         fixtureButtons = JOY_readJoypad(JOY_1);
         fixtureSeen |= fixtureButtons;

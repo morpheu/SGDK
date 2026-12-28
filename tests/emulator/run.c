@@ -81,8 +81,12 @@ static bool environment(unsigned command, void *data)
         return true;
     case RETRO_ENVIRONMENT_GET_VARIABLE: {
         struct retro_variable *variable = data;
-        if (strcmp(variable->key, "genesis_plus_gx_region_detect"))
+        if (strcmp(variable->key, "genesis_plus_gx_region_detect")) {
+            /* The core reuses the structure. A stale value would be taken as the
+             * setting of this option, so an unset option must be cleared. */
+            variable->value = NULL;
             return false;
+        }
         variable->value = "ntsc-u";
         return true;
     }

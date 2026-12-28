@@ -34,6 +34,7 @@ that a known block of retained data is measured with its exact size.
 | `lz4w`, `aplib` | `minimal` plus drawing an image from a resource compressed in that format. |
 | `dmaboundary` | DMA transfers that cross a 128 KiB source boundary, read back from VRAM. It has its own `main.c` and is not part of the size report. |
 | `plainlink` | `minimal` linked without the test workaround for Linux toolchains. |
+| `addresserror`, `illegal`, `zerodivide` | `minimal` that crashes after 60 frames. The program must stop and the screen must change. |
 | `probe` | `minimal` plus 4096 bytes of retained data. Used only by `test`. |
 
 ## Regression
@@ -62,6 +63,7 @@ give the two frames to inspect and what to expect:
 | `counter_advance` | How much `fixtureFrames` grows between the checkpoints. It equals the number of frames when the ROM waits for VBlank once per frame. |
 | `frame_sha256` | Hash of the screen at the last checkpoint. |
 | `first_frame_sha256` | Hash of the screen at the first checkpoint, to require movement. |
+| `frame_not_sha256` | A screen that must not appear. Used for crash screens, which show addresses. |
 | `memory` | 16-bit variables of the fixture at the `first` or `last` checkpoint. |
 | `input` | Optional buttons to hold, as `<first>-<last>:<button>`. |
 
@@ -78,6 +80,10 @@ When a case fails, `tests/out/emulator/cases/<case>/` holds the screen as PNG an
 the RAM dumps, and the summary prints a replay command. If a screen change is
 intended, look at the PNG and then copy the new hash into the case file. The
 runner never does this.
+
+The core runs with its default options and the region set to NTSC US. The
+harness must clear the value of every option it does not set, because the core
+reuses the structure. Until this was fixed, address errors were not emulated.
 
 ## Size reports
 

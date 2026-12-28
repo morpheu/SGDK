@@ -30,7 +30,8 @@ CASES = sdk.ROOT / "tests" / "cases" / "emulator.json"
 FIXTURES = {"minimal": "", "text": "FIXTURE_TEXT", "input": "FIXTURE_INPUT",
             "sprite": "FIXTURE_SPRITE", "dma": "FIXTURE_DMA",
             "lz4w": "FIXTURE_IMAGE", "aplib": "FIXTURE_IMAGE",
-            "dmaboundary": "", "plainlink": "", "hang": "FIXTURE_HANG"}
+            "dmaboundary": "", "plainlink": "",
+            "addresserror": "FIXTURE_CRASH=1", "illegal": "FIXTURE_CRASH=2", "zerodivide": "FIXTURE_CRASH=3", "hang": "FIXTURE_HANG"}
 TIMEOUT_SECONDS = 60
 
 
@@ -115,7 +116,11 @@ def evaluate(expected: dict, observed: dict) -> list[str]:
             if found != value:
                 failures.append(f"{name} at the {checkpoint} checkpoint is {found:#06x}, "
                                 f"expected {value:#06x}")
-    if observed["frame_sha256"] != expected["frame_sha256"]:
+    # Crash screens show addresses that change with the code, so they are only
+    # required to differ from a given screen.
+    if observed["frame_sha256"] == expected.get("frame_not_sha256"):
+        failures.append("screen did not change")
+    if "frame_sha256" in expected and observed["frame_sha256"] != expected["frame_sha256"]:
         failures.append(f"screen is {observed['frame_sha256']}, "
                         f"expected {expected['frame_sha256']}")
     first = expected.get("first_frame_sha256")
