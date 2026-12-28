@@ -95,6 +95,20 @@ A case chooses controllers with `port1=<device>` and drives player n with
 type of player n from slot n, but a multitap on port 2 sets slots 5 to 8. A case
 that mixes a pad and a multitap first selects a multitap on port 1.
 
+## Samples
+
+```sh
+make -f tests/Makefile samples
+```
+
+Compiles every sample in `sample/` in release and debug, against libraries built
+from the working tree. It checks that they compile, not that they run, and it
+does not read warnings. Logs are in `tests/out/samples/build/`, and the report
+is `tests/out/samples-report.json`.
+
+The `serial`, `megawifi` and `linkcable` samples use a second build of the
+libraries, with their modules and bank switching turned on in `config.h`.
+
 ## Size reports
 
 ```sh

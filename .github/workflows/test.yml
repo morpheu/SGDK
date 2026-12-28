@@ -20,6 +20,9 @@ jobs:
       - name: Check reviewed sizes and emulator results
         run: make -f tests/Makefile regression
 
+      - name: Compile the samples in release and debug
+        run: make -f tests/Makefile samples
+
       - name: Report ROM and RAM usage
         run: make -f tests/Makefile size-report
 
