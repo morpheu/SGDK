@@ -133,6 +133,26 @@
   "joy-off-mouse": {"fixture": "nodevices", "checkpoints": [120, 180], "input": ["port1=mouse", "60-62:mleft", "72-80:mx"], "expect": {"counter_advance": 60, "memory": {"last": {"fixturePortType[0]": 3, "fixturePortType[1]": 13, "fixtureType[0]": 15, "fixtureSeen[0]": 0}}}},
   "joy-off-menacer": {"fixture": "noguns", "checkpoints": [120, 180], "input": ["port1=pad3", "port2=menacer", "60-62:1.up", "66-68:2.trigger"], "expect": {"counter_advance": 60, "memory": {"last": {"fixturePortType[0]": 13, "fixturePortType[1]": 0, "fixtureType[0]": 0, "fixtureSeen[0]": 1, "fixtureType[1]": 15, "fixtureSeen[1]": 0}}}},
   "joy-off-trackball": {"fixture": "notrackball", "checkpoints": [120, 180], "input": ["port1=pad3", "60-62:b"], "expect": {"counter_advance": 60, "memory": {"last": {"fixturePortType[0]": 13, "fixturePortType[1]": 13, "fixtureType[0]": 0, "fixtureSeen[0]": 16}}}},
+  "mapjump": {
+    "fixture": "mapjump",
+    "checkpoints": [240, 300],
+    "expect": { "counter_advance": 60, "frame_sha256": "2e1ea099cac2dda17fc495c322de7e2fc336e8a3aa58ac371363a6c29d2ea9d3" }
+  },
+  "mapscroll": {
+    "fixture": "mapscroll",
+    "checkpoints": [240, 300],
+    "expect": { "counter_advance": 60, "frame_sha256": "2e1ea099cac2dda17fc495c322de7e2fc336e8a3aa58ac371363a6c29d2ea9d3" }
+  },
+  "maplz4w": {
+    "fixture": "maplz4w",
+    "checkpoints": [240, 300],
+    "expect": { "counter_advance": 60, "frame_sha256": "2e1ea099cac2dda17fc495c322de7e2fc336e8a3aa58ac371363a6c29d2ea9d3" }
+  },
+  "mapaplib": {
+    "fixture": "mapaplib",
+    "checkpoints": [240, 300],
+    "expect": { "counter_advance": 60, "frame_sha256": "2e1ea099cac2dda17fc495c322de7e2fc336e8a3aa58ac371363a6c29d2ea9d3" }
+  },
   "text": {
     "fixture": "text",
     "checkpoints": [120, 180],

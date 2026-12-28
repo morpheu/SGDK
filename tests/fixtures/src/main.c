@@ -4,6 +4,8 @@
  * "font" draws every character of the default font.
  * "joypads" records the type and the buttons of every controller.
  * "lightgun", "trackball" and "phaser" are "joypads" that turn that support on.
+ * "mapjump" draws one position of a level. "mapscroll", "maplz4w" and "mapaplib"
+ * scroll to that same position, so the four screens must be equal.
  * "input" reads the first controller every frame.
  * "sprite" moves one sprite with the sprite engine.
  * "dma" sends tiles and a tilemap row through the DMA queue every frame.
@@ -14,6 +16,10 @@
  */
 #include <genesis.h>
 
+#ifdef FIXTURE_MAPJUMP
+#define FIXTURE_MAP
+#endif
+
 #ifdef FIXTURE_SPRITE
 #include "sprite.h"
 #endif
@@ -22,6 +28,39 @@
 #include "image.h"
 
 volatile u16 fixtureCompression;    /* how the drawn tiles were stored */
+#endif
+
+#ifdef FIXTURE_MAP
+#include "level.h"
+
+#define CAMERA_X    301     /* not a multiple of 8, to check the fine scroll */
+#define CAMERA_Y    131
+
+volatile u16 fixtureCompression;    /* how the level data was stored */
+volatile u16 fixtureCameraX;
+
+/* 40 frames right and down, 24 left and up, 16 right and up, 16 left and down:
+ * every direction, at most 8 pixels a frame, ending at the camera position. */
+static void cameraAt(u16 step, u16 *x, u16 *y)
+{
+    static const struct { u16 steps; s16 dx, dy; } legs[] =
+        { { 40, 7, 3 }, { 24, -5, -4 }, { 16, 8, -2 }, { 16, -3, 1 } };
+
+    s16 px = CAMERA_X - ((40 * 7) - (24 * 5) + (16 * 8) - (16 * 3));
+    s16 py = CAMERA_Y - ((40 * 3) - (24 * 4) - (16 * 2) + (16 * 1));
+
+    for (u16 i = 0; i < 4 && step; i++)
+    {
+        const u16 n = min(step, legs[i].steps);
+
+        px += legs[i].dx * n;
+        py += legs[i].dy * n;
+        step -= n;
+    }
+
+    *x = px;
+    *y = py;
+}
 #endif
 
 #ifdef FIXTURE_DMA
@@ -132,6 +171,24 @@ int main(bool hardReset)
     }
 #endif
 
+#ifdef FIXTURE_MAP
+    PAL_setPalette(PAL0, fixturePalette.data, DMA);
+    VDP_loadTileSet(&fixtureTiles, TILE_USER_INDEX, DMA);
+    Map *map = MAP_create(&fixtureLevel, BG_A,
+                          TILE_ATTR_FULL(PAL0, FALSE, FALSE, FALSE, TILE_USER_INDEX));
+    fixtureCompression = fixtureLevel.compression;
+    u16 cameraX, cameraY;
+#ifdef FIXTURE_MAPJUMP
+    cameraX = CAMERA_X;
+    cameraY = CAMERA_Y;
+#else
+    u16 step = 0;
+    cameraAt(step, &cameraX, &cameraY);
+#endif
+    MAP_scrollTo(map, cameraX, cameraY);
+    fixtureCameraX = cameraX;
+#endif
+
 #ifdef FIXTURE_IMAGE
     fixtureCompression = fixtureImage.tileset->compression;
     VDP_drawImageEx(BG_A, &fixtureImage,
@@ -181,6 +238,11 @@ int main(bool hardReset)
             fixtureAxis[i * 2] = JOY_readJoypadX(i);
             fixtureAxis[(i * 2) + 1] = JOY_readJoypadY(i);
         }
+#endif
+#if defined(FIXTURE_MAP) && !defined(FIXTURE_MAPJUMP)
+        cameraAt(++step, &cameraX, &cameraY);
+        MAP_scrollTo(map, cameraX, cameraY);
+        fixtureCameraX = cameraX;
 #endif
 #ifdef FIXTURE_SPRITE
         SPR_setPosition(sprite, fixtureFrames & 0xFF, 100);
