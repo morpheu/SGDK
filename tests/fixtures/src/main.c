@@ -1,6 +1,7 @@
 /*
  * Size and boot fixture. "minimal" initializes SGDK and waits for VBlank.
  * "text" is the same source with FIXTURE_TEXT, which adds one visible line.
+ * "font" draws every character of the default font.
  * "input" reads the first controller every frame.
  * "sprite" moves one sprite with the sprite engine.
  * "dma" sends tiles and a tilemap row through the DMA queue every frame.
@@ -76,6 +77,18 @@ int main(bool hardReset)
 {
 #ifdef FIXTURE_TEXT
     VDP_drawText("SGDK fixture", 14, 13);
+#endif
+
+#ifdef FIXTURE_FONT
+    for (u16 line = 0; line < 6; line++)
+    {
+        char text[17];
+
+        for (u16 i = 0; i < 16; i++)
+            text[i] = ' ' + (line * 16) + i;
+        text[16] = 0;
+        VDP_drawText(text, 12, 10 + line);
+    }
 #endif
 
 #ifdef FIXTURE_IMAGE

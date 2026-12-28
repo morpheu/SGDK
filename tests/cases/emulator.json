@@ -26,8 +26,8 @@
     "checkpoints": [120, 180],
     "expect": {
       "counter_advance": 60,
-      "first_frame_sha256": "ae69d92e5c0266834477decbc45bf0a9c9191393ed37350fa9008c86205c7b4d",
-      "frame_sha256": "2e627ce6b0ab77eea2dbd416976310ee86e7c7930c0acf1cdfdf45199ac9f214"
+      "first_frame_sha256": "ed592a87bc9be271aeebb3a35cc81a29e78000bc7fa2ea907a6b648e2c2879b7",
+      "frame_sha256": "36b390d24bb8878fd3eac66b9dfbb60a316f574f97f51f72dee6171e694fb8e3"
     }
   },
   "dma": {
@@ -35,8 +35,8 @@
     "checkpoints": [120, 180],
     "expect": {
       "counter_advance": 60,
-      "first_frame_sha256": "ee61534fab3aa17900f44d6ac3e9dae6cf7af8d6f6158b76c5a3e09accb7a80f",
-      "frame_sha256": "ebf15a4df0cd416d3fb25af97855f15e969f1bdfe344d601cfd3cae6d5c1dd0a"
+      "first_frame_sha256": "4d7e10c3a766e4144500fa5f50c187cc48e876da83a14a9758c9736b1480cd40",
+      "frame_sha256": "974ed2ed81bc16bf26e731d71114bc03f308497cb8b62d268d4379c38f74b7ef"
     }
   },
   "lz4w": {
@@ -112,6 +112,11 @@
     "fixture": "debugerror",
     "checkpoints": [120, 180],
     "expect": { "counter_advance": 0, "frame_not_sha256": ["79b6fec8dff8cfedc65f3cf28c3702e4b16d0f43c703ed158ea7e04c8777da63", "35655f21f50010ee075436e38f7018af30f7982f2c5801ba9d000fbd5d0be9c4"] }
+  },
+  "font": {
+    "fixture": "font",
+    "checkpoints": [120, 180],
+    "expect": { "counter_advance": 60, "frame_sha256": "dbba4d06beb04d2ed584b10c5c602d868575aa6d447d406be56d619d2c307279" }
   },
   "text": {
     "fixture": "text",

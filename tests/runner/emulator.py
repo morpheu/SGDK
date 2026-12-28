@@ -28,6 +28,7 @@ WORK = sdk.OUT / "emulator"
 CASES = sdk.ROOT / "tests" / "cases" / "emulator.json"
 # "hang" never waits for VBlank. It proves that a stuck ROM is reported.
 FIXTURES = {"minimal": "", "text": "FIXTURE_TEXT", "input": "FIXTURE_INPUT",
+            "font": "FIXTURE_FONT",
             "sprite": "FIXTURE_SPRITE", "dma": "FIXTURE_DMA",
             "lz4w": "FIXTURE_IMAGE", "aplib": "FIXTURE_IMAGE",
             "dmaboundary": "", "plainlink": "",

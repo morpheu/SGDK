@@ -34,6 +34,7 @@ that a known block of retained data is measured with its exact size.
 | `lz4w`, `aplib` | `minimal` plus drawing an image from a resource compressed in that format. |
 | `dmaboundary` | DMA transfers that cross a 128 KiB source boundary, read back from VRAM. It has its own `main.c` and is not part of the size report. |
 | `plainlink` | `minimal` linked without the test workaround for Linux toolchains. |
+| `font` | `minimal` that draws all 96 characters of the default font. |
 | `addresserror`, `illegal`, `zerodivide` | `minimal` that crashes after 60 frames. In release the screen must be fully red, over a full plane. |
 | `fullscreenerror` | A release crash with `RELEASE_ERROR_HANDLER` on, linked for this fixture only. |
 | `debugerror` | A crash in a debug build. Symbols are not injected. |

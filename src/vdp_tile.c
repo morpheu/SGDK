@@ -12,7 +12,6 @@
 #include "tab_cnv.h"
 #include "tools.h"
 
-#include "res/libres.h"
 
 
 // forward
@@ -74,9 +73,40 @@ bool VDP_loadFont(const TileSet *font, TransferMethod tm)
     return VDP_loadTileSet(font, TILE_FONT_INDEX, tm);
 }
 
+// The default font has two colours, so it is kept with 1 bit per pixel. This avoids
+// linking the unpackers into every ROM.
+extern const u8 font_default_1bpp[FONT_LENGTH * 8];
+
 bool VDP_loadDefaultFont(TransferMethod tm)
 {
-    return VDP_loadFont(&font_default, tm);
+    // 4 pixels of 1 bit to 4 pixels of 4 bits (colour 0 or 15)
+    static const u16 expand[16] =
+    {
+        0x0000, 0x000F, 0x00F0, 0x00FF, 0x0F00, 0x0F0F, 0x0FF0, 0x0FFF,
+        0xF000, 0xF00F, 0xF0F0, 0xF0FF, 0xFF00, 0xFF0F, 0xFFF0, 0xFFFF
+    };
+
+    u32 *tiles = MEM_alloc(FONT_LENGTH * 32);
+
+    if (tiles == NULL) return FALSE;
+
+    const u8 *src = font_default_1bpp;
+    u16 *dst = (u16*) tiles;
+    u16 rows = FONT_LENGTH * 8;
+
+    while (rows--)
+    {
+        const u8 bits = *src++;
+
+        *dst++ = expand[bits >> 4];
+        *dst++ = expand[bits & 0x0F];
+    }
+
+    VDP_loadTileData(tiles, TILE_FONT_INDEX, FONT_LENGTH, tm);
+    // as for a compressed tileset, DMA_QUEUE is not safe here (use DMA_QUEUE_COPY)
+    MEM_free(tiles);
+
+    return TRUE;
 }
 
 void VDP_loadBMPTileDataEx(const u32 *data, u16 index, u16 x, u16 y, u16 w, u16 h, u16 bmp_w)

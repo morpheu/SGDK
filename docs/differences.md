@@ -53,3 +53,22 @@ program. Before, the MD Debugger showed the error type, registers and stack.
   can continue.
 - Tests: the `addresserror`, `illegal`, `zerodivide`, `fullscreenerror` and
   `debugerror` emulator cases. Not verified on hardware.
+
+## The default font and the logo no longer bring unused code into the ROM
+
+The default font was a compressed tileset, so every ROM linked both unpackers.
+`VDP_loadDefaultFont` now expands a 1 bit per pixel copy, `src/font_default.c`.
+`font_default` and `sgdk_logo` moved to their own resource files, so they are
+only linked when something refers to them.
+
+- Size: the `minimal` fixture goes from 26744 to 20312 bytes (-6432). A ROM that
+  unpacks LZ4W data goes from 28996 to 27896 bytes (-1100).
+- Boot: in the emulator, the first frame of the fixtures comes 2 frames earlier.
+- Unchanged: the characters on screen, `font_default` and `sgdk_logo` for code
+  that declares them.
+- Changed: editing `res/image/font_default.png` now also needs
+  `python3 tests/runner/font.py`. A host test fails if they differ.
+- Limit: the default font may only use colours 0 and 15. For a coloured font,
+  load your own tileset with `VDP_loadFont`.
+- Tests: the `font` emulator case draws all 96 characters and keeps the screen
+  hash recorded before the change. Not verified on hardware.
