@@ -36,6 +36,11 @@ static vs16 joyAxisY[8];
 static u8 portSupport[2];
 static u8 portType[2];
 
+// Light guns and the trackball are only turned on by JOY_setSupport(). Calling
+// their readers through these pointers lets the linker drop them otherwise.
+static void (*lightgunReader)(u16 port);
+static u16 (*trackballReader)(u16 port);
+
 static u8 retry;
 static u8 phase;
 
@@ -241,17 +246,18 @@ NO_INLINE void JOY_reset()
         Z80_STATE_RESTORE
 
         /* check if need to turn on an input device */
+        /* not through JOY_setSupport(), which would then be linked in every ROM */
         if ((portType[PORT_1] != PORT_TYPE_PAD) && (portType[PORT_2] != PORT_TYPE_PAD))
         {
             /* no pads - look for teamplayer or mouse */
             if (portType[PORT_1] == PORT_TYPE_TEAMPLAYER)
-                JOY_setSupport(PORT_1, JOY_SUPPORT_TEAMPLAYER);
+                portSupport[PORT_1] = JOY_SUPPORT_TEAMPLAYER;
             else if (portType[PORT_2] == PORT_TYPE_TEAMPLAYER)
-                JOY_setSupport(PORT_2, JOY_SUPPORT_TEAMPLAYER);
+                portSupport[PORT_2] = JOY_SUPPORT_TEAMPLAYER;
             else if (portType[PORT_1] == PORT_TYPE_MOUSE)
-                JOY_setSupport(PORT_1, JOY_SUPPORT_MOUSE);
+                portSupport[PORT_1] = JOY_SUPPORT_MOUSE;
             else if (portType[PORT_2] == PORT_TYPE_MOUSE)
-                JOY_setSupport(PORT_2, JOY_SUPPORT_MOUSE);
+                portSupport[PORT_2] = JOY_SUPPORT_MOUSE;
         }
     }
 
@@ -281,6 +287,9 @@ void JOY_setEventHandler(JoyEventCallback *CB)
     joyEventCB = CB;
 }
 
+
+static void readLightgun(u16 port);
+static u16 readTrackball(u16 port);
 
 static void externalIntCB()
 {
@@ -322,6 +331,21 @@ NO_INLINE void JOY_setSupport(u16 port, u16 support)
     Z80_STATE_DECL
 
     if (port > PORT_2) return;
+
+    // set before portSupport, which makes JOY_update() call them
+    switch (support)
+    {
+        case JOY_SUPPORT_TRACKBALL:
+            trackballReader = readTrackball;
+            break;
+
+        case JOY_SUPPORT_MENACER:
+        case JOY_SUPPORT_JUSTIFIER_BLUE:
+        case JOY_SUPPORT_JUSTIFIER_BOTH:
+        case JOY_SUPPORT_PHASER:
+            lightgunReader = readLightgun;
+            break;
+    }
 
     if ((portType[port] == PORT_TYPE_MENACER) || (portType[port] == PORT_TYPE_JUSTIFIER))
     {
@@ -1276,7 +1300,7 @@ NO_INLINE void JOY_update()
             break;
 
         case JOY_SUPPORT_TRACKBALL:
-            val = readTrackball(PORT_1);
+            val = trackballReader(PORT_1);
             break;
 
         case JOY_SUPPORT_TEAMPLAYER:
@@ -1291,7 +1315,7 @@ NO_INLINE void JOY_update()
         case JOY_SUPPORT_JUSTIFIER_BLUE:
         case JOY_SUPPORT_JUSTIFIER_BOTH:
         case JOY_SUPPORT_PHASER:
-            readLightgun(PORT_1);
+            lightgunReader(PORT_1);
             break;
     }
 
@@ -1324,7 +1348,7 @@ NO_INLINE void JOY_update()
             break;
 
         case JOY_SUPPORT_TRACKBALL:
-            val = readTrackball(PORT_2);
+            val = trackballReader(PORT_2);
             break;
 
         case JOY_SUPPORT_TEAMPLAYER:
@@ -1335,7 +1359,7 @@ NO_INLINE void JOY_update()
         case JOY_SUPPORT_JUSTIFIER_BLUE:
         case JOY_SUPPORT_JUSTIFIER_BOTH:
         case JOY_SUPPORT_PHASER:
-            readLightgun(PORT_2);
+            lightgunReader(PORT_2);
             break;
     }
 

@@ -72,3 +72,17 @@ only linked when something refers to them.
   load your own tileset with `VDP_loadFont`.
 - Tests: the `font` emulator case draws all 96 characters and keeps the screen
   hash recorded before the change. Not verified on hardware.
+
+## Light gun and trackball code is only linked when a game turns it on
+
+Every ROM carried the light gun and trackball readers, although they only run
+after `JOY_setSupport`. `JOY_update` now calls them through pointers that
+`JOY_setSupport` sets, and the controller detection no longer goes through
+`JOY_setSupport`.
+
+- Size: the `minimal` fixture goes from 20312 to 17848 bytes (-2464).
+- Unchanged: detection, and every support a game turns on.
+- Limit: a ROM that calls `JOY_setSupport`, with any value, still links both
+  readers, as before.
+- Tests: the `joy-*` emulator cases. The trackball and Phaser cases only check
+  the code path. Not verified on hardware.
