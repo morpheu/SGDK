@@ -4,7 +4,7 @@
 PYTHON ?= python3
 platform = $(if $(PLATFORM),--platform $(PLATFORM))
 
-.PHONY: test test-host test-emulator size-report compare
+.PHONY: test test-host test-emulator regression size-report compare
 
 test: test-host
 	$(PYTHON) tests/runner/build.py $(platform)
@@ -14,6 +14,9 @@ test-host:
 
 test-emulator:
 	$(PYTHON) tests/runner/emulator.py $(platform)
+
+regression:
+	$(PYTHON) tests/runner/regression.py $(platform)
 
 size-report:
 	$(PYTHON) tests/runner/size.py report $(platform)

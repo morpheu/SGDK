@@ -1,0 +1,4 @@
+{
+  "minimal": { "rom_unpadded": 30952, "rom_packaged": 131072, "ram_static": 1424 },
+  "text": { "rom_unpadded": 30944, "rom_packaged": 131072, "ram_static": 1424 }
+}

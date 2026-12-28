@@ -1,7 +1,7 @@
 # Testing
 
-Status: phases 1 to 3 of [PLAN.md](../PLAN.md) (reproducible build, size
-measurement and emulator checks). Timing benchmarks are not implemented yet.
+Status: phases 1 to 4 of [PLAN.md](../PLAN.md). Reference values are in
+[baseline.md](baseline.md). Timing benchmarks are not implemented yet.
 
 ## Prerequisites
 
@@ -29,6 +29,17 @@ that a known block of retained data is measured with its exact size.
 | `minimal` | Initializes SGDK and waits for VBlank. |
 | `text` | The same source with `FIXTURE_TEXT`, which draws one line of text. |
 | `probe` | `minimal` plus 4096 bytes of retained data. Used only by `test`. |
+
+## Regression
+
+```sh
+make -f tests/Makefile regression
+```
+
+Checks the working tree against reviewed expectations: the sizes in
+[sizes.json](../tests/cases/sizes.json), which must match exactly, and the
+emulator checks below. When a size change is intended, run `compare`, review the
+deltas and edit the file by hand.
 
 ## Emulator checks
 
@@ -85,7 +96,7 @@ Limits of the attribution:
   library that is never linked. Names defined by several files are `ambiguous`.
 - Strings and other data without a symbol are `unattributed`.
 
-GitHub Actions runs `test`, `test-emulator`, `size-report` and a self-comparison on pushes and
+GitHub Actions runs `test`, `regression`, `size-report` and a self-comparison on pushes and
 pull requests ([test.yml](../.github/workflows/test.yml)) and uploads reports,
 ROMs, maps and logs as the `build-report` artifact.
 
@@ -99,6 +110,7 @@ are in `tests/out/`:
 | `size-report.json`, `compare-report.json` | Totals, categories and items per fixture; deltas. [Schema](../tests/schema/size-report.schema.json). |
 | `baseline/`, `candidate/` | Inputs, build outputs and logs of the size commands. |
 | `emulator-report.json`, `emulator/` | Results per case, screens, RAM dumps and the ROMs. |
+| `regression-report.json` | Expected and measured sizes, and the emulator report path. |
 | `build-report.json` | Status, revision, tool versions, input and output hashes, differences. |
 | `build1/`, `build2/` | ROM, ELF and symbols per fixture, plus both libraries. |
 | `image.log`, `build1.log`, `build2.log` | Full command output. |

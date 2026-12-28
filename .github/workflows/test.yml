@@ -17,8 +17,8 @@ jobs:
       - name: Build twice and compare
         run: make -f tests/Makefile test
 
-      - name: Boot the fixtures in the emulator
-        run: make -f tests/Makefile test-emulator
+      - name: Check reviewed sizes and emulator results
+        run: make -f tests/Makefile regression
 
       - name: Report ROM and RAM usage
         run: make -f tests/Makefile size-report
