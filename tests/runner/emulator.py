@@ -30,7 +30,7 @@ CASES = sdk.ROOT / "tests" / "cases" / "emulator.json"
 FIXTURES = {"minimal": "", "text": "FIXTURE_TEXT", "input": "FIXTURE_INPUT",
             "sprite": "FIXTURE_SPRITE", "dma": "FIXTURE_DMA",
             "lz4w": "FIXTURE_IMAGE", "aplib": "FIXTURE_IMAGE",
-            "hang": "FIXTURE_HANG"}
+            "dmaboundary": "", "hang": "FIXTURE_HANG"}
 TIMEOUT_SECONDS = 60
 
 

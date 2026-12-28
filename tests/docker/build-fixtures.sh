@@ -19,6 +19,10 @@ for fixture in "$@"; do
     project="$work/fixtures/$name"
     mkdir -p "$project/src"
     cp "$input"/tests/fixtures/src/*.c "$project/src/"
+    # A fixture with its own sources replaces the common main.c.
+    if [ -d "$input/tests/fixtures/$name/src" ]; then
+        cp "$input/tests/fixtures/$name/src"/* "$project/src/"
+    fi
     # Resources belong to one fixture, so that the others do not change.
     if [ -d "$input/tests/fixtures/$name/res" ]; then
         cp -R "$input/tests/fixtures/$name/res" "$project/"

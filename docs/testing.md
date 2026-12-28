@@ -32,6 +32,7 @@ that a known block of retained data is measured with its exact size.
 | `sprite` | `minimal` plus one sprite moved by the sprite engine. Resources are in `fixtures/res/`. |
 | `dma` | `minimal` plus tiles and a tilemap row sent through the DMA queue every frame. |
 | `lz4w`, `aplib` | `minimal` plus drawing an image from a resource compressed in that format. |
+| `dmaboundary` | DMA transfers that cross a 128 KiB source boundary, read back from VRAM. It has its own `main.c` and is not part of the size report. |
 | `probe` | `minimal` plus 4096 bytes of retained data. Used only by `test`. |
 
 ## Regression
