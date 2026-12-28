@@ -11,6 +11,7 @@ compatibility or frame timing.
 - [docs/coding-guidelines.md](docs/coding-guidelines.md): rules for code changes.
 - [docs/testing.md](docs/testing.md): commands, reports and troubleshooting.
 - [docs/baseline.md](docs/baseline.md): reference values.
+- [docs/upstream-inventory.md](docs/upstream-inventory.md): triage of upstream issues.
 - [docs/differences.md](docs/differences.md): how the SDK differs from upstream.
 - [docs/findings.md](docs/findings.md): observed problems not yet reproduced or fixed.
 

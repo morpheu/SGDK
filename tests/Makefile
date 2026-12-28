@@ -4,7 +4,7 @@
 PYTHON ?= python3
 platform = $(if $(PLATFORM),--platform $(PLATFORM))
 
-.PHONY: test test-host test-emulator regression size-report compare
+.PHONY: test test-host test-emulator regression size-report compare upstream-inventory
 
 test: test-host
 	$(PYTHON) tests/runner/build.py $(platform)
@@ -24,3 +24,6 @@ size-report:
 compare:
 	$(if $(BASE),,$(error usage: make -f tests/Makefile compare BASE=<commit>))
 	$(PYTHON) tests/runner/size.py compare --base $(BASE) $(if $(EXPECT_ZERO),--expect-zero) $(platform)
+
+upstream-inventory:
+	$(PYTHON) tests/runner/inventory.py

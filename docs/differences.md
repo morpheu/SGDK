@@ -15,6 +15,7 @@ times the VDP auto increment. The two only agree when the step is 2.
 - Compatibility: no API change. Results only differ for transfers that cross the
   boundary with a step other than 2.
 - Size: the `minimal` fixture is 36 bytes smaller.
+- Upstream: proposed in [PR #511](https://github.com/Stephane-D/SGDK/pull/511).
 - Test: the `dmaboundary` emulator case. Verified in Genesis Plus GX only, not on
   hardware.
 - Credit: symptom
