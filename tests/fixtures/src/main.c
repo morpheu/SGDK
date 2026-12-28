@@ -2,10 +2,41 @@
  * Size and boot fixture. "minimal" initializes SGDK and waits for VBlank.
  * "text" is the same source with FIXTURE_TEXT, which adds one visible line.
  * "input" reads the first controller every frame.
+ * "sprite" moves one sprite with the sprite engine.
+ * "dma" sends tiles and a tilemap row through the DMA queue every frame.
  * "probe" adds FIXTURE_PROBE bytes of retained data, to check the measurement.
  * "hang" never waits for VBlank, to check that the emulator run reports it.
  */
 #include <genesis.h>
+
+#ifdef FIXTURE_SPRITE
+#include "sprite.h"
+#endif
+
+#ifdef FIXTURE_DMA
+#define DMA_TILES   16
+
+static u32 tiles[DMA_TILES * 8];
+static u16 row[40];
+
+/* Tile i is a solid tile of colour (i + shift) % 16. */
+static void sendFrame(u16 shift)
+{
+    for (u16 i = 0; i < DMA_TILES; i++)
+    {
+        const u32 pixels = ((i + shift) & 15) * 0x11111111;
+
+        for (u16 line = 0; line < 8; line++)
+            tiles[(i * 8) + line] = pixels;
+    }
+
+    for (u16 x = 0; x < 40; x++)
+        row[x] = TILE_USER_INDEX + ((x + shift) & (DMA_TILES - 1));
+
+    VDP_loadTileData(tiles, TILE_USER_INDEX, DMA_TILES, DMA_QUEUE);
+    VDP_setTileMapDataRow(BG_A, row, (shift >> 2) & 15, 0, 40, DMA_QUEUE);
+}
+#endif
 
 /* Frames completed. volatile, so checks can find it and LTO cannot drop it. */
 volatile u32 fixtureFrames;
@@ -25,6 +56,13 @@ int main(bool hardReset)
     VDP_drawText("SGDK fixture", 14, 13);
 #endif
 
+#ifdef FIXTURE_SPRITE
+    SPR_init();
+    PAL_setPalette(PAL1, fixtureSprite.palette->data, DMA);
+    Sprite* sprite = SPR_addSprite(&fixtureSprite, 0, 100,
+                                   TILE_ATTR(PAL1, FALSE, FALSE, FALSE));
+#endif
+
     while (TRUE)
     {
 #ifdef FIXTURE_HANG
@@ -34,6 +72,13 @@ int main(bool hardReset)
 #ifdef FIXTURE_INPUT
         fixtureButtons = JOY_readJoypad(JOY_1);
         fixtureSeen |= fixtureButtons;
+#endif
+#ifdef FIXTURE_SPRITE
+        SPR_setPosition(sprite, fixtureFrames & 0xFF, 100);
+        SPR_update();
+#endif
+#ifdef FIXTURE_DMA
+        sendFrame(fixtureFrames);
 #endif
         SYS_doVBlankProcess();
     }

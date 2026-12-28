@@ -21,6 +21,24 @@
       }
     }
   },
+  "sprite": {
+    "fixture": "sprite",
+    "checkpoints": [120, 180],
+    "expect": {
+      "counter_advance": 60,
+      "first_frame_sha256": "fa053001e19990e5fa0ae605368c6d4d62c0a8b735e88ee223f7f708643f86cd",
+      "frame_sha256": "3fb9584a4b8975c82686b8a4b4607a5ff776f254d5efae905448566017f24927"
+    }
+  },
+  "dma": {
+    "fixture": "dma",
+    "checkpoints": [120, 180],
+    "expect": {
+      "counter_advance": 60,
+      "first_frame_sha256": "ee61534fab3aa17900f44d6ac3e9dae6cf7af8d6f6158b76c5a3e09accb7a80f",
+      "frame_sha256": "ebf15a4df0cd416d3fb25af97855f15e969f1bdfe344d601cfd3cae6d5c1dd0a"
+    }
+  },
   "text": {
     "fixture": "text",
     "checkpoints": [120, 180],

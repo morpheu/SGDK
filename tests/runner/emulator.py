@@ -28,7 +28,7 @@ WORK = sdk.OUT / "emulator"
 CASES = sdk.ROOT / "tests" / "cases" / "emulator.json"
 # "hang" never waits for VBlank. It proves that a stuck ROM is reported.
 FIXTURES = {"minimal": "", "text": "FIXTURE_TEXT", "input": "FIXTURE_INPUT",
-            "hang": "FIXTURE_HANG"}
+            "sprite": "FIXTURE_SPRITE", "dma": "FIXTURE_DMA", "hang": "FIXTURE_HANG"}
 TIMEOUT_SECONDS = 60
 
 
@@ -116,7 +116,16 @@ def evaluate(expected: dict, observed: dict) -> list[str]:
     if observed["frame_sha256"] != expected["frame_sha256"]:
         failures.append(f"screen is {observed['frame_sha256']}, "
                         f"expected {expected['frame_sha256']}")
+    first = expected.get("first_frame_sha256")
+    if first and observed["first_frame_sha256"] != first:
+        failures.append(f"screen at the first checkpoint is {observed['first_frame_sha256']}, "
+                        f"expected {first}")
     return failures
+
+
+def screen_hash(path: Path) -> str:
+    width, height, pixels = read_ppm(path)
+    return hashlib.sha256(f"{width}x{height}\n".encode() + pixels).hexdigest()
 
 
 def run_case(name: str, case: dict, harness: Path, core: Path, build: Path) -> dict:
@@ -134,12 +143,14 @@ def run_case(name: str, case: dict, harness: Path, core: Path, build: Path) -> d
                        timeout=TIMEOUT_SECONDS)
         symbols = (fixture / "nm.txt").read_text()
         address = symbol_address(symbols, "fixtureFrames")
-        width, height, pixels = read_ppm(output / f"frame_{last}.ppm")
-        write_png(output / f"frame_{last}.png", width, height, pixels)
+        for checkpoint in (first, last):
+            write_png(output / f"frame_{checkpoint}.png",
+                      *read_ppm(output / f"frame_{checkpoint}.ppm"))
         observed = {
             "counter_start": read_u32((output / f"ram_{first}.bin").read_bytes(), address),
             "counter_end": read_u32((output / f"ram_{last}.bin").read_bytes(), address),
-            "frame_sha256": hashlib.sha256(f"{width}x{height}\n".encode() + pixels).hexdigest(),
+            "frame_sha256": screen_hash(output / f"frame_{last}.ppm"),
+            "first_frame_sha256": screen_hash(output / f"frame_{first}.ppm"),
         }
         observed["memory"] = {}
         for checkpoint, values in case["expect"].get("memory", {}).items():
