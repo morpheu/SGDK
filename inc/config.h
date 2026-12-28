@@ -104,6 +104,29 @@
 
 /**
  * \brief
+ *      Controller support which can be left out of the library to save ROM. All are enabled by
+ *      default. 3 and 6 button pads are always supported. A disabled device is still reported
+ *      by JOY_getPortType() but is not read. Rebuild the library after changing these.
+ */
+#ifndef JOY_ENABLE_MULTITAP
+// Sega Team Player and EA 4-Way Play (about 2.5 KB).
+#define JOY_ENABLE_MULTITAP     1
+#endif
+#ifndef JOY_ENABLE_MOUSE
+// Sega Mega Mouse (about 1 KB). A mouse on a multitap is part of the multitap.
+#define JOY_ENABLE_MOUSE        1
+#endif
+#ifndef JOY_ENABLE_LIGHTGUN
+// Menacer, Justifier and Phaser (about 1.7 KB in games that call JOY_setSupport()).
+#define JOY_ENABLE_LIGHTGUN     1
+#endif
+#ifndef JOY_ENABLE_TRACKBALL
+// Sega Sports Pad trackball (about 0.6 KB in games that call JOY_setSupport()).
+#define JOY_ENABLE_TRACKBALL    1
+#endif
+
+/**
+ * \brief
  *      Set it to 1 to keep the original SGDK's font tileset location in VRAM (end of the tileset space).
  *      Set it to 0 to move the font tileset at the beginning of the VRAM (start of tileset space), which allows to use the full tileset space
  *      for your game assets and avoid some VRAM fragmentation issues.

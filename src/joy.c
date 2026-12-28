@@ -41,8 +41,10 @@ static u8 portType[2];
 static void (*lightgunReader)(u16 port);
 static u16 (*trackballReader)(u16 port);
 
+#if JOY_ENABLE_MULTITAP || JOY_ENABLE_MOUSE
 static u8 retry;
 static u8 phase;
+#endif
 
 static u8 gun;
 static u8 extSet;
@@ -50,6 +52,9 @@ static u16 gport;
 
 
 static JoyEventCallback *joyEventCB;
+
+// what the reader of a left out device returns
+#define NO_DEVICE   (JOY_TYPE_UNKNOWN << JOY_TYPE_SHIFT)
 
 static inline u8 readPortData(vu8 *pb)
 {
@@ -288,9 +293,14 @@ void JOY_setEventHandler(JoyEventCallback *CB)
 }
 
 
+#if JOY_ENABLE_LIGHTGUN
 static void readLightgun(u16 port);
+#endif
+#if JOY_ENABLE_TRACKBALL
 static u16 readTrackball(u16 port);
+#endif
 
+#if JOY_ENABLE_LIGHTGUN
 static void externalIntCB()
 {
     vu8 *pb;
@@ -324,7 +334,11 @@ static void externalIntCB()
 
     extSet = 1;                             /* we got light sense */
 }
-
+#else
+static void externalIntCB()
+{
+}
+#endif
 
 NO_INLINE void JOY_setSupport(u16 port, u16 support)
 {
@@ -336,15 +350,23 @@ NO_INLINE void JOY_setSupport(u16 port, u16 support)
     switch (support)
     {
         case JOY_SUPPORT_TRACKBALL:
+#if JOY_ENABLE_TRACKBALL
             trackballReader = readTrackball;
             break;
+#else
+            return;
+#endif
 
         case JOY_SUPPORT_MENACER:
         case JOY_SUPPORT_JUSTIFIER_BLUE:
         case JOY_SUPPORT_JUSTIFIER_BOTH:
         case JOY_SUPPORT_PHASER:
+#if JOY_ENABLE_LIGHTGUN
             lightgunReader = readLightgun;
             break;
+#else
+            return;
+#endif
     }
 
     if ((portType[port] == PORT_TYPE_MENACER) || (portType[port] == PORT_TYPE_JUSTIFIER))
@@ -678,6 +700,7 @@ static u16 TH_CONTROL_PHASE(vu8 *pb)
     return val;
 }
 
+#if JOY_ENABLE_MULTITAP || JOY_ENABLE_MOUSE
 static u8 THREELINE_HANDSHAKE(vu8 *pb, u8 ph)
 {
     u8 val = 0, hs;
@@ -696,6 +719,7 @@ static u8 THREELINE_HANDSHAKE(vu8 *pb, u8 ph)
 
     return val & 0x0F;
 }
+#endif
 
 
 static u16 read3Btn(u16 port)
@@ -745,6 +769,7 @@ static u16 read6Btn(u16 port)
     return val;
 }
 
+#if JOY_ENABLE_MULTITAP || JOY_ENABLE_MOUSE
 static s16 start3lhs(u16 port, u8 *hdr, u16 len)
 {
     vu8 *pb;
@@ -794,8 +819,9 @@ static s16 start3lhs(u16 port, u8 *hdr, u16 len)
 
     return retry ? 0 : -1;
 }
+#endif
 
-
+#if JOY_ENABLE_MOUSE
 static u16 readMouse(u16 port)
 {
     vu8 *pb;
@@ -866,7 +892,11 @@ static u16 readMouse(u16 port)
 
     return val;
 }
+#else
+#define readMouse(port)     NO_DEVICE
+#endif
 
+#if JOY_ENABLE_MULTITAP
 static void readTeamPlayer(u16 port)
 {
     static const u16 xlt_all[2][4] =
@@ -990,7 +1020,11 @@ static void readTeamPlayer(u16 port)
     *pb = 0x60; /* end request */
     Z80_STATE_RESTORE
 }
+#else
+#define readTeamPlayer(port)
+#endif
 
+#if JOY_ENABLE_MULTITAP
 static void readEa4WayPlay()
 {
     static const u16 xlt[4] = { JOY_1, JOY_3, JOY_4, JOY_5 };
@@ -1049,7 +1083,11 @@ static void readEa4WayPlay()
         if (joyEventCB && change) joyEventCB(ind, change, val);
     }
 }
+#else
+#define readEa4WayPlay()
+#endif
 
+#if JOY_ENABLE_LIGHTGUN
 static void readLightgun(u16 port)
 {
     vu8 *pb;
@@ -1197,7 +1235,9 @@ static void readLightgun(u16 port)
 
     extSet = 0;                             /* clear light sensed flag */
 }
+#endif
 
+#if JOY_ENABLE_TRACKBALL
 static u16 readTrackball(u16 port)
 {
     vu8 *pb;
@@ -1269,7 +1309,7 @@ static u16 readTrackball(u16 port)
 
     return val;
 }
-
+#endif
 
 NO_INLINE void JOY_update()
 {

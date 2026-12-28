@@ -35,6 +35,7 @@ that a known block of retained data is measured with its exact size.
 | `dmaboundary` | DMA transfers that cross a 128 KiB source boundary, read back from VRAM. It has its own `main.c` and is not part of the size report. |
 | `plainlink` | `minimal` linked without the test workaround for Linux toolchains. |
 | `joypads` | `minimal` that records the port type and each controller's type and buttons. Cases: 3 and 6 button pads, Team Player, pad plus Team Player, EA 4-Way Play and mouse. `lightgun`, `trackball` and `phaser` turn that support on: Menacer and Justifiers are emulated, while the trackball and Phaser cases only check the code path, with a pad answering on the port. |
+| `nodevices`, `noguns`, `notrackball` | `joypads`, `lightgun` and `trackball` with the four `JOY_ENABLE_*` options off, linked for these fixtures only. |
 | `font` | `minimal` that draws all 96 characters of the default font. |
 | `addresserror`, `illegal`, `zerodivide` | `minimal` that crashes after 60 frames. In release the screen must be fully red, over a full plane. |
 | `fullscreenerror` | A release crash with `RELEASE_ERROR_HANDLER` on, linked for this fixture only. |

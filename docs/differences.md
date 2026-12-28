@@ -86,3 +86,26 @@ after `JOY_setSupport`. `JOY_update` now calls them through pointers that
   readers, as before.
 - Tests: the `joy-*` emulator cases. The trackball and Phaser cases only check
   the code path. Not verified on hardware.
+
+## Controller support can be left out
+
+Four options in `inc/config.h` remove the readers of optional devices. All are
+on by default. 3 and 6 button pads are always supported.
+
+| Option | Devices |
+| --- | --- |
+| `JOY_ENABLE_MULTITAP` | Team Player, EA 4-Way Play |
+| `JOY_ENABLE_MOUSE` | Mega Mouse |
+| `JOY_ENABLE_LIGHTGUN` | Menacer, Justifier, Phaser |
+| `JOY_ENABLE_TRACKBALL` | Sports Pad trackball |
+
+- Size with all four off: the `minimal` fixture goes from 17848 to 14256 bytes
+  (-3592). A fixture that calls `JOY_setSupport` goes from 20764 to 14852 bytes
+  (-5912).
+- Default build: no size change.
+- When off: `JOY_getPortType` still reports the device, but it is not read. Its
+  controllers have type `JOY_TYPE_UNKNOWN` and no buttons. With EA 4-Way Play no
+  controller is read at all. `JOY_setSupport` ignores a light gun or trackball
+  request, so the port keeps the support it had.
+- Rebuild the library after changing them.
+- Tests: the `joy-off-*` emulator cases. Not verified on hardware.
