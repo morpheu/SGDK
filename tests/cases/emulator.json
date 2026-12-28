@@ -1,0 +1,12 @@
+{
+  "minimal": {
+    "fixture": "minimal",
+    "checkpoints": [120, 180],
+    "expect": { "counter_advance": 60, "frame_sha256": "79b6fec8dff8cfedc65f3cf28c3702e4b16d0f43c703ed158ea7e04c8777da63" }
+  },
+  "text": {
+    "fixture": "text",
+    "checkpoints": [120, 180],
+    "expect": { "counter_advance": 60, "frame_sha256": "6174090f523e02b5085530effa4d7a7ce0486a93eb697dd4983ca4991cabfcc1" }
+  }
+}

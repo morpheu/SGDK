@@ -9,9 +9,6 @@ work=$2
 output=$3
 shift 3
 
-# Hand the outputs back to the owner of the mounted directory (matters on Linux).
-trap 'chown -R "$(stat -c %u:%g "$output")" "$output"' EXIT
-
 # The SDK is always built at the same path: release LTO bytecode and debug
 # information record it. The fixtures are built in the work directory.
 "$input"/tests/docker/build-sdk.sh "$input" /sgdk

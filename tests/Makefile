@@ -4,13 +4,16 @@
 PYTHON ?= python3
 platform = $(if $(PLATFORM),--platform $(PLATFORM))
 
-.PHONY: test test-host size-report compare
+.PHONY: test test-host test-emulator size-report compare
 
 test: test-host
 	$(PYTHON) tests/runner/build.py $(platform)
 
 test-host:
 	$(PYTHON) -m unittest discover -s tests/runner
+
+test-emulator:
+	$(PYTHON) tests/runner/emulator.py $(platform)
 
 size-report:
 	$(PYTHON) tests/runner/size.py report $(platform)

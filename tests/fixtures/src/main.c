@@ -2,6 +2,7 @@
  * Size and boot fixture. "minimal" initializes SGDK and waits for VBlank.
  * "text" is the same source with FIXTURE_TEXT, which adds one visible line.
  * "probe" adds FIXTURE_PROBE bytes of retained data, to check the measurement.
+ * "hang" never waits for VBlank, to check that the emulator run reports it.
  */
 #include <genesis.h>
 
@@ -20,6 +21,9 @@ int main(bool hardReset)
 
     while (TRUE)
     {
+#ifdef FIXTURE_HANG
+        while (TRUE);
+#endif
         fixtureFrames++;
         SYS_doVBlankProcess();
     }

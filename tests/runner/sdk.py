@@ -106,10 +106,21 @@ class Toolchain:
 
     def build(self, staged: Path, output: Path, fixtures: dict[str, str],
               work: str = WORK_DIRS[0]) -> None:
+        """Run build-fixtures.sh in a container and copy its output to output.
+
+        Files go in and out with docker cp. Bind mounts of directories that were
+        just recreated can show stale contents with Docker on macOS.
+        """
         shutil.rmtree(output, ignore_errors=True)
         output.mkdir(parents=True)
-        run("docker", "run", "--rm", *self.options, "--network", "none",
-            "-v", f"{staged}:/input:ro", "-v", f"{output}:/output", self.tag,
+        container = run(
+            "docker", "create", *self.options, "--network", "none", self.tag,
             "/input/tests/docker/build-fixtures.sh", "/input", work, "/output",
-            *(f"{name}={define}" for name, define in fixtures.items()),
-            log=output.parent / f"{output.name}.log")
+            *(f"{name}={define}" for name, define in fixtures.items())).strip()
+        try:
+            run("docker", "cp", f"{staged}/.", f"{container}:/input")
+            run("docker", "start", "--attach", container,
+                log=output.parent / f"{output.name}.log")
+            run("docker", "cp", f"{container}:/output/.", str(output))
+        finally:
+            run("docker", "rm", "--force", container)

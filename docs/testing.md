@@ -1,11 +1,13 @@
 # Testing
 
-Status: phases 1 and 2 of [PLAN.md](../PLAN.md) (reproducible build and size
-measurement). Emulator checks are not implemented yet.
+Status: phases 1 to 3 of [PLAN.md](../PLAN.md) (reproducible build, size
+measurement and emulator checks). Timing benchmarks are not implemented yet.
 
 ## Prerequisites
 
 - Git, GNU make, Python 3.
+- A C compiler (`cc`) for `test-emulator`, which also fetches the emulator core
+  from GitHub on first use.
 - Docker with a running daemon. The first run needs network access to build the
   toolchain image. SGDK and the fixtures are then built without network access.
 
@@ -27,6 +29,30 @@ that a known block of retained data is measured with its exact size.
 | `minimal` | Initializes SGDK and waits for VBlank. |
 | `text` | The same source with `FIXTURE_TEXT`, which draws one line of text. |
 | `probe` | `minimal` plus 4096 bytes of retained data. Used only by `test`. |
+
+## Emulator checks
+
+```sh
+make -f tests/Makefile test-emulator
+```
+
+Boots the fixtures headless in Genesis Plus GX, pinned by commit, from a cold
+boot with the region fixed to NTSC US. [The cases](../tests/cases/emulator.json)
+give the two frames to inspect and what to expect:
+
+| Value | Meaning |
+| --- | --- |
+| `counter_advance` | How much `fixtureFrames` grows between the checkpoints. It equals the number of frames when the ROM waits for VBlank once per frame. |
+| `frame_sha256` | Hash of the screen at the last checkpoint. |
+| `input` | Optional buttons to hold, as `<first>-<last>:<button>`. |
+
+Each run also checks the runner itself: a wrong expected hash and a ROM that
+never waits for VBlank must both be reported.
+
+When a case fails, `tests/out/emulator/cases/<case>/` holds the screen as PNG and
+the RAM dumps, and the summary prints a replay command. If a screen change is
+intended, look at the PNG and then copy the new hash into the case file. The
+runner never does this.
 
 ## Size reports
 
@@ -59,7 +85,7 @@ Limits of the attribution:
   library that is never linked. Names defined by several files are `ambiguous`.
 - Strings and other data without a symbol are `unattributed`.
 
-GitHub Actions runs `test`, `size-report` and a self-comparison on pushes and
+GitHub Actions runs `test`, `test-emulator`, `size-report` and a self-comparison on pushes and
 pull requests ([test.yml](../.github/workflows/test.yml)) and uploads reports,
 ROMs, maps and logs as the `build-report` artifact.
 
@@ -72,6 +98,7 @@ are in `tests/out/`:
 | --- | --- |
 | `size-report.json`, `compare-report.json` | Totals, categories and items per fixture; deltas. [Schema](../tests/schema/size-report.schema.json). |
 | `baseline/`, `candidate/` | Inputs, build outputs and logs of the size commands. |
+| `emulator-report.json`, `emulator/` | Results per case, screens, RAM dumps and the ROMs. |
 | `build-report.json` | Status, revision, tool versions, input and output hashes, differences. |
 | `build1/`, `build2/` | ROM, ELF and symbols per fixture, plus both libraries. |
 | `image.log`, `build1.log`, `build2.log` | Full command output. |
@@ -91,6 +118,9 @@ status to tell them apart.
   otherwise merge byte writes into a word write at an odd address.
 
 ## Troubleshooting
+
+- The containers receive and return files with `docker cp`. Bind mounts of
+  recreated directories showed stale contents with Docker on macOS.
 
 - `unavailable`: start Docker, then check `tests/out/image.log`. If a pinned
   package is no longer in the Ubuntu archive, update the version in
