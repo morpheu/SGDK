@@ -24,3 +24,10 @@ Observed at revision `325abeb7`, in Genesis Plus GX.
 The test builds pass `-fno-store-merging` to avoid word writes at odd addresses.
 [makefile.gen](../makefile.gen) and [makelib.gen](../makelib.gen) do not. It is
 not known whether SGDK code is affected without it, or how the flag changes sizes.
+
+## The committed libraries do not contain the fork's changes
+
+`lib/libmd.a` and `lib/libmd_debug.a` are tracked files built on Windows, last
+updated upstream. They do not include the changes in
+[differences.md](differences.md). Windows users of this fork have to rebuild the
+library with `build_lib.bat`. The tests always build it from source.

@@ -35,3 +35,21 @@ times the VDP auto increment. The two only agree when the step is 2.
 - Test: the `plainlink` emulator case.
 - Upstream: see [#509](https://github.com/Stephane-D/SGDK/pull/509) by
   levonn-dev, which proposes the same flag.
+
+## Release builds no longer include the error screen
+
+In release builds an exception now turns the whole screen red and stops the
+program. Before, the MD Debugger showed the error type, registers and stack.
+
+- Size: the `minimal` fixture goes from 30916 to 26744 bytes (-4172).
+- Unchanged: debug builds, and release builds with `LEGACY_ERROR_HANDLER`, which
+  keeps its own screen and callbacks.
+- To get the screen back in release, set `RELEASE_ERROR_HANDLER` to 1 in
+  `inc/config.h` and rebuild the library, or build it with
+  `EXTRA_FLAGS=-DRELEASE_ERROR_HANDLER=1`.
+- Lost by default: a screenshot from a player no longer says where it crashed.
+  Function names were already unknown in release.
+- Not done: the handler does not stop the sound driver, so music or a held note
+  can continue.
+- Tests: the `addresserror`, `illegal`, `zerodivide`, `fullscreenerror` and
+  `debugerror` emulator cases. Not verified on hardware.

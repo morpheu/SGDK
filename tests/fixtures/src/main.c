@@ -87,6 +87,13 @@ int main(bool hardReset)
     PAL_setPalette(PAL1, fixtureImage.palette->data, DMA);
 #endif
 
+#ifdef FIXTURE_CRASH
+    /* cover the whole screen, so that the error screen has to show over it */
+    VDP_setBackgroundColor(5);
+    VDP_fillTileMapRect(BG_A, TILE_ATTR_FULL(PAL0, FALSE, FALSE, FALSE, TILE_FONT_INDEX + 33),
+                        0, 0, 40, 28);
+#endif
+
 #ifdef FIXTURE_SPRITE
     SPR_init();
     PAL_setPalette(PAL1, fixtureSprite.palette->data, DMA);

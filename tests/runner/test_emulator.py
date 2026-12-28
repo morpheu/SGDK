@@ -25,7 +25,7 @@ class Checks(unittest.TestCase):
                          ["fixtureSeen at the last checkpoint is 0x007f, expected 0x00ff"])
 
     def test_screen_that_must_change(self):
-        expected = {"counter_advance": 60, "frame_not_sha256": "abc"}
+        expected = {"counter_advance": 60, "frame_not_sha256": ["abc"]}
         self.assertEqual(emulator.evaluate(expected, observed()), ["screen did not change"])
         self.assertEqual(emulator.evaluate(expected, observed(frame="x")), [])
 

@@ -19,7 +19,7 @@ for fixture in "$@"; do
     project="$work/fixtures/$name"
     mkdir -p "$project/src"
     cp "$input"/tests/fixtures/src/*.c "$project/src/"
-    # A fixture with its own sources replaces the common main.c.
+    # Sources of one fixture are added, and replace common files of the same name.
     if [ -d "$input/tests/fixtures/$name/src" ]; then
         cp "$input/tests/fixtures/$name/src"/* "$project/src/"
     fi
@@ -36,11 +36,15 @@ for fixture in "$@"; do
     # The probe is retained data that no code refers to (see main.c).
     keep=
     if [ "${define%%=*}" = FIXTURE_PROBE ]; then keep="-Wl,--undefined=fixtureProbe"; fi
+    # "debug..." fixtures use the debug library. convsym is not built here, so
+    # the symbol table is not injected.
+    profile=release
+    case $name in debug*) profile=debug ;; esac
     make -f "/sgdk/makefile.gen" PREFIX=m68k-linux-gnu- \
         EXTRA_FLAGS="-fno-store-merging ${define:+-D$define}" \
-        LIBGCC="/sgdk/lib/libgcc.a $build_id -Wl,-Map=rom.map $keep" release
+        LIBGCC="/sgdk/lib/libgcc.a $build_id -Wl,-Map=rom.map $keep" CONVSYM=true "$profile"
     # Newer revisions write to out/release, SGDK 2.11 writes to out.
-    built=out/release
+    built=out/$profile
     [ -f "$built/rom.out" ] || built=out
     mkdir -p "$output/$name"
     cp "$built/rom.bin" "$built/rom.out" "$built/symbol.txt" "$output/$name/"

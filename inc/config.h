@@ -93,6 +93,17 @@
 
 /**
  * \brief
+ *      Set it to 1 to show the MD Debugger error screen (registers and stack) in release builds too.<br>
+ *      By default a release build only stops with a red screen, which saves about 4 KB of ROM.
+ *      Debug builds always have the full screen. Rebuild the library after changing it.<br>
+ *      It has no effect with LEGACY_ERROR_HANDLER, which keeps its own screen and callbacks.
+ */
+#ifndef RELEASE_ERROR_HANDLER
+#define RELEASE_ERROR_HANDLER   0
+#endif
+
+/**
+ * \brief
  *      Set it to 1 to keep the original SGDK's font tileset location in VRAM (end of the tileset space).
  *      Set it to 0 to move the font tileset at the beginning of the VRAM (start of tileset space), which allows to use the full tileset space
  *      for your game assets and avoid some VRAM fragmentation issues.

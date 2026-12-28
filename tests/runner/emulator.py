@@ -31,7 +31,8 @@ FIXTURES = {"minimal": "", "text": "FIXTURE_TEXT", "input": "FIXTURE_INPUT",
             "sprite": "FIXTURE_SPRITE", "dma": "FIXTURE_DMA",
             "lz4w": "FIXTURE_IMAGE", "aplib": "FIXTURE_IMAGE",
             "dmaboundary": "", "plainlink": "",
-            "addresserror": "FIXTURE_CRASH=1", "illegal": "FIXTURE_CRASH=2", "zerodivide": "FIXTURE_CRASH=3", "hang": "FIXTURE_HANG"}
+            "addresserror": "FIXTURE_CRASH=1", "illegal": "FIXTURE_CRASH=2", "zerodivide": "FIXTURE_CRASH=3",
+            "fullscreenerror": "FIXTURE_CRASH=1", "debugerror": "FIXTURE_CRASH=1", "hang": "FIXTURE_HANG"}
 TIMEOUT_SECONDS = 60
 
 
@@ -118,7 +119,7 @@ def evaluate(expected: dict, observed: dict) -> list[str]:
                                 f"expected {value:#06x}")
     # Crash screens show addresses that change with the code, so they are only
     # required to differ from a given screen.
-    if observed["frame_sha256"] == expected.get("frame_not_sha256"):
+    if observed["frame_sha256"] in expected.get("frame_not_sha256", []):
         failures.append("screen did not change")
     if "frame_sha256" in expected and observed["frame_sha256"] != expected["frame_sha256"]:
         failures.append(f"screen is {observed['frame_sha256']}, "

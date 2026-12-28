@@ -28,7 +28,31 @@
 
 MDDBG__SymbolDataPtr:   dc.l    0
 
-#if     !LEGACY_ERROR_HANDLER
+#if     !LEGACY_ERROR_HANDLER && !DEBUG && !RELEASE_ERROR_HANDLER
+
+    * Minimal handler for release builds: a red screen, then stop.
+	.equ _Address_Error, _Bus_Error
+	.equ _Illegal_Instruction, _Bus_Error
+	.equ _Zero_Divide, _Bus_Error
+	.equ _Chk_Instruction, _Bus_Error
+	.equ _Trapv_Instruction, _Bus_Error
+	.equ _Privilege_Violation, _Bus_Error
+	.equ _Trace, _Bus_Error
+	.equ _Line_1010_Emulation, _Bus_Error
+	.equ _Line_1111_Emulation, _Bus_Error
+	.equ _Error_Exception, _Bus_Error
+
+_Bus_Error:
+	move.w	#0x2700,%sr
+	lea	0xC00004,%a0
+	tst.w	(%a0)			/* drop a half written VDP command */
+	move.w	#0x8104,(%a0)		/* display off: the backdrop fills the screen */
+	move.w	#0x8700,(%a0)		/* backdrop is colour 0 */
+	move.l	#0xC0000000,(%a0)	/* write to CRAM colour 0 */
+	move.w	#0x000E,0xC00000	/* red */
+1:	bra.s	1b
+
+#elif   !LEGACY_ERROR_HANDLER
 
     * Bind exception vectors required by ROM header to MD Debugger
 	.equ _Bus_Error, MDDBG__BusError

@@ -34,7 +34,9 @@ that a known block of retained data is measured with its exact size.
 | `lz4w`, `aplib` | `minimal` plus drawing an image from a resource compressed in that format. |
 | `dmaboundary` | DMA transfers that cross a 128 KiB source boundary, read back from VRAM. It has its own `main.c` and is not part of the size report. |
 | `plainlink` | `minimal` linked without the test workaround for Linux toolchains. |
-| `addresserror`, `illegal`, `zerodivide` | `minimal` that crashes after 60 frames. The program must stop and the screen must change. |
+| `addresserror`, `illegal`, `zerodivide` | `minimal` that crashes after 60 frames. In release the screen must be fully red, over a full plane. |
+| `fullscreenerror` | A release crash with `RELEASE_ERROR_HANDLER` on, linked for this fixture only. |
+| `debugerror` | A crash in a debug build. Symbols are not injected. |
 | `probe` | `minimal` plus 4096 bytes of retained data. Used only by `test`. |
 
 ## Regression
