@@ -28,14 +28,17 @@ for fixture in "$@"; do
         cp -R "$input/tests/fixtures/$name/res" "$project/"
     fi
     cd "$project"
-    # --build-id=none: the Linux binutils note would land at address 0, on top
-    # of the 68000 vector table.
+    # --build-id=none: older revisions do not pass it, and the Linux binutils note
+    # would overlap the 68000 vector table. "plainlink" links without it, to check
+    # that makefile.gen handles it.
+    build_id="-Wl,--build-id=none"
+    if [ "$name" = plainlink ]; then build_id=; fi
     # The probe is retained data that no code refers to (see main.c).
     keep=
     if [ "${define%%=*}" = FIXTURE_PROBE ]; then keep="-Wl,--undefined=fixtureProbe"; fi
     make -f "/sgdk/makefile.gen" PREFIX=m68k-linux-gnu- \
         EXTRA_FLAGS="-fno-store-merging ${define:+-D$define}" \
-        LIBGCC="/sgdk/lib/libgcc.a -Wl,--build-id=none -Wl,-Map=rom.map $keep" release
+        LIBGCC="/sgdk/lib/libgcc.a $build_id -Wl,-Map=rom.map $keep" release
     # Newer revisions write to out/release, SGDK 2.11 writes to out.
     built=out/release
     [ -f "$built/rom.out" ] || built=out

@@ -21,3 +21,17 @@ times the VDP auto increment. The two only agree when the step is 2.
 - Credit: symptom
   [reported by karu_gamo](https://note.com/karu_gamo/n/n1655188d4c09),
   reproduced and patched in the Mega Space Manbow project.
+
+## Link on Linux distribution toolchains
+
+`makefile.gen` now passes `-Wl,--build-id=none` outside Windows, through
+`LINK_FLAGS` in `common.mk`, which can be overridden.
+
+- Effect before: with the Ubuntu cross compiler the link failed, because the
+  build id note overlaps the vector table.
+- Compatibility: Windows builds are unchanged.
+- Still needed on Ubuntu: pass `LIBGCC=<sgdk>/lib/libgcc.a`. The default
+  `-lgcc` selects the distribution library, which is not built for the 68000.
+- Test: the `plainlink` emulator case.
+- Upstream: see [#509](https://github.com/Stephane-D/SGDK/pull/509) by
+  levonn-dev, which proposes the same flag.

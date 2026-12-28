@@ -49,6 +49,7 @@ ifeq ($(OS),Windows_NT)
 	LTO_PLUGIN := --plugin=liblto_plugin.dll
 	LIBGCC := $(LIB)/libgcc.a
 	GCC_B := -B$(BIN)
+	LINK_FLAGS :=
 else
 	# Native Linux, macOS and Docker
 	PREFIX ?= m68k-elf-
@@ -77,6 +78,9 @@ else
 	BINTOS ?= bintos
 	LTO_PLUGIN ?=
 	LIBGCC ?= -lgcc
+	# Linux distribution toolchains add a build id note to every link. md.ld does not
+	# place it, so it overlaps the 68000 vector table and the link fails.
+	LINK_FLAGS ?= -Wl,--build-id=none
 	# makes gcc look for its sub-programs (cc1, as, ld, lto-wrapper...) in the toolchain folder
 	GCC_B := $(if $(TOOLCHAIN_DIR),-B$(TOOLCHAIN_DIR))
 endif

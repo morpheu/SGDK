@@ -22,8 +22,7 @@ behaviour was run.
 
 ## Suggested order
 
-1. **Linux link failure** ([#509], [#491]). Reproduced, small, and it affects
-   anyone who builds with a distribution compiler.
+1. **Linux link failure** ([#509], [#491]). Done in the fork.
 2. **Controller detection** ([#326]). Read before shrinking `joy.o`, which needs
    multitap and 6-button test cases anyway.
 3. **XGM2 register state** ([#436]). The maintainer acknowledged it. Needs sound
@@ -48,9 +47,9 @@ fix in [differences.md](differences.md), was opened on 2026-12-28.
 | Entry | State | Title | Subsystem | Relevance | Priority | Evidence | Decision | Rationale and next action |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | [PR #511](https://github.com/Stephane-D/SGDK/pull/511) | open | Fix DMA destination when the source crosses a 128 KiB boundary (step != 2) | dma | high | high | Run: `dmaboundary` case | already covered | Our own fix, already in the fork. |
-| [PR #509](https://github.com/Stephane-D/SGDK/pull/509) | open | fix(build): Native Linux build with a distribution compiler link flags and readme steps | build | high | high | Run: link fails without `--build-id=none` | adapt | The tests already work around it. Add the flag for non-Windows builds, with a test. |
+| [PR #509](https://github.com/Stephane-D/SGDK/pull/509) | open | fix(build): Native Linux build with a distribution compiler link flags and readme steps | build | high | high | Run: link fails without `--build-id=none` | adapt | Done in the fork, see [differences.md](differences.md). `LIBGCC` must still be given on Ubuntu. |
 | [issue #498](https://github.com/Stephane-D/SGDK/issues/498) | open | change sgdk-wiki visibility to public | wiki | none | low | Report | decline | The wiki is not part of this repository. |
-| [issue #491](https://github.com/Stephane-D/SGDK/issues/491) | open | \[FEATURE\] Native Linux support in makefile.gen / Cross-platform build support | build | high | high | Code: `common.mk` supports external toolchains | adapt | Mostly done upstream. The rest is the link failure of #509. |
+| [issue #491](https://github.com/Stephane-D/SGDK/issues/491) | open | \[FEATURE\] Native Linux support in makefile.gen / Cross-platform build support | build | high | high | Code: `common.mk` supports external toolchains | adapt | Mostly done upstream. The link failure of #509 is fixed in the fork. |
 | [issue #466](https://github.com/Stephane-D/SGDK/issues/466) | open | \[FEATURE\] Add rescomp support or error message for Tiled object templates | rescomp | low | low | Code: templates are skipped with a warning | already covered | The requested message exists. Template support is not planned. |
 | [issue #461](https://github.com/Stephane-D/SGDK/issues/461) | open | \[FEATURE\] Add proper VFlip and HFlip modes for the tilemap drawing functions | vdp | low | low | Report and maintainer reply | decline | Adds API and ROM code for a niche use. |
 | [issue #436](https://github.com/Stephane-D/SGDK/issues/436) | open | Misc XGM2 issues | sound, XGM2 | medium | medium | Report, acknowledged by the maintainer | reproduce | FM3 mode and panning survive a track change. Needs sound test cases. |
