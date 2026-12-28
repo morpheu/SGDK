@@ -13,7 +13,7 @@ import measure
 import report
 import sdk
 
-FIXTURES = {"minimal": "", "text": "FIXTURE_TEXT"}
+FIXTURES = {"minimal": "", "text": "FIXTURE_TEXT", "input": "FIXTURE_INPUT"}
 PROBE_BYTES = 4096
 
 

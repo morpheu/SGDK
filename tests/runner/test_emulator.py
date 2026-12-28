@@ -18,6 +18,12 @@ class Checks(unittest.TestCase):
     def test_matching_run_passes(self):
         self.assertEqual(emulator.evaluate(EXPECTED, observed()), [])
 
+    def test_wrong_memory_value_fails(self):
+        expected = {**EXPECTED, "memory": {"last": {"fixtureSeen": 0xFF}}}
+        run = {**observed(), "memory": {"last": {"fixtureSeen": 0x7F}}}
+        self.assertEqual(emulator.evaluate(expected, run),
+                         ["fixtureSeen at the last checkpoint is 0x007f, expected 0x00ff"])
+
     def test_stuck_counter_and_wrong_screen_fail(self):
         self.assertEqual(len(emulator.evaluate(EXPECTED, observed(end=10, frame="x"))), 2)
 

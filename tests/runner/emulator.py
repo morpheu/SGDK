@@ -27,7 +27,8 @@ CORE_DIR = sdk.OUT / "gpgx"
 WORK = sdk.OUT / "emulator"
 CASES = sdk.ROOT / "tests" / "cases" / "emulator.json"
 # "hang" never waits for VBlank. It proves that a stuck ROM is reported.
-FIXTURES = {"minimal": "", "text": "FIXTURE_TEXT", "hang": "FIXTURE_HANG"}
+FIXTURES = {"minimal": "", "text": "FIXTURE_TEXT", "input": "FIXTURE_INPUT",
+            "hang": "FIXTURE_HANG"}
 TIMEOUT_SECONDS = 60
 
 
@@ -67,6 +68,11 @@ def read_u32(ram: bytes, address: int, byteorder: str = sys.byteorder) -> int:
     return high << 16 | low
 
 
+def read_u16(ram: bytes, address: int, byteorder: str = sys.byteorder) -> int:
+    offset = address & 0xFFFF
+    return int.from_bytes(ram[offset:offset + 2], byteorder)
+
+
 def symbol_address(nm: str, name: str) -> int:
     for line in nm.splitlines():
         parts = line.split()
@@ -101,6 +107,12 @@ def evaluate(expected: dict, observed: dict) -> list[str]:
     if advanced != expected["counter_advance"]:
         failures.append(f"fixtureFrames advanced {advanced}, "
                         f"expected {expected['counter_advance']}")
+    for checkpoint, values in expected.get("memory", {}).items():
+        for name, value in values.items():
+            found = observed["memory"][checkpoint][name]
+            if found != value:
+                failures.append(f"{name} at the {checkpoint} checkpoint is {found:#06x}, "
+                                f"expected {value:#06x}")
     if observed["frame_sha256"] != expected["frame_sha256"]:
         failures.append(f"screen is {observed['frame_sha256']}, "
                         f"expected {expected['frame_sha256']}")
@@ -120,7 +132,8 @@ def run_case(name: str, case: dict, harness: Path, core: Path, build: Path) -> d
     try:
         subprocess.run(command, check=True, capture_output=True, text=True,
                        timeout=TIMEOUT_SECONDS)
-        address = symbol_address((fixture / "nm.txt").read_text(), "fixtureFrames")
+        symbols = (fixture / "nm.txt").read_text()
+        address = symbol_address(symbols, "fixtureFrames")
         width, height, pixels = read_ppm(output / f"frame_{last}.ppm")
         write_png(output / f"frame_{last}.png", width, height, pixels)
         observed = {
@@ -128,6 +141,11 @@ def run_case(name: str, case: dict, harness: Path, core: Path, build: Path) -> d
             "counter_end": read_u32((output / f"ram_{last}.bin").read_bytes(), address),
             "frame_sha256": hashlib.sha256(f"{width}x{height}\n".encode() + pixels).hexdigest(),
         }
+        observed["memory"] = {}
+        for checkpoint, values in case["expect"].get("memory", {}).items():
+            ram = (output / f"ram_{first if checkpoint == 'first' else last}.bin").read_bytes()
+            observed["memory"][checkpoint] = {
+                name: read_u16(ram, symbol_address(symbols, name)) for name in values}
         result.update(expected=case["expect"], observed=observed,
                       failures=evaluate(case["expect"], observed))
     except subprocess.TimeoutExpired:
@@ -141,12 +159,14 @@ def run_case(name: str, case: dict, harness: Path, core: Path, build: Path) -> d
 
 
 def check_detection(cases: dict, harness: Path, core: Path, build: Path) -> dict:
-    """The runner itself: a wrong expectation and a stuck ROM must both fail."""
+    """The runner itself: a wrong expectation, a stuck ROM and missing input must fail."""
     text = cases["text"]
     wrong = {**text, "expect": {**text["expect"], "frame_sha256": "0" * 64}}
     stuck = {**cases["minimal"], "fixture": "hang"}
     results = {"wrong-expectation": run_case("wrong-expectation", wrong, harness, core, build),
-               "stuck-rom": run_case("stuck-rom", stuck, harness, core, build)}
+               "stuck-rom": run_case("stuck-rom", stuck, harness, core, build),
+               "no-input": run_case("no-input", {**cases["input"], "input": []},
+                                    harness, core, build)}
     missed = [name for name, result in results.items() if result["status"] == "passed"]
     if missed:
         raise report.Failed("deliberate failures were not detected: " + ", ".join(missed))

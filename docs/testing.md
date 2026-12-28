@@ -28,6 +28,7 @@ that a known block of retained data is measured with its exact size.
 | --- | --- |
 | `minimal` | Initializes SGDK and waits for VBlank. |
 | `text` | The same source with `FIXTURE_TEXT`, which draws one line of text. |
+| `input` | `minimal` plus reading the first controller every frame. |
 | `probe` | `minimal` plus 4096 bytes of retained data. Used only by `test`. |
 
 ## Regression
@@ -55,10 +56,16 @@ give the two frames to inspect and what to expect:
 | --- | --- |
 | `counter_advance` | How much `fixtureFrames` grows between the checkpoints. It equals the number of frames when the ROM waits for VBlank once per frame. |
 | `frame_sha256` | Hash of the screen at the last checkpoint. |
+| `memory` | 16-bit variables of the fixture at the `first` or `last` checkpoint. |
 | `input` | Optional buttons to hold, as `<first>-<last>:<button>`. |
 
-Each run also checks the runner itself: a wrong expected hash and a ROM that
-never waits for VBlank must both be reported.
+The `input` case presses each of the eight buttons of a 3-button pad in turn and
+then holds two. It does not cover X, Y, Z and Mode, a second controller or other
+devices.
+
+Each run also checks the runner itself: a wrong expected hash, a ROM that never
+waits for VBlank and the `input` case without its button presses must all be
+reported.
 
 When a case fails, `tests/out/emulator/cases/<case>/` holds the screen as PNG and
 the RAM dumps, and the summary prints a replay command. If a screen change is
