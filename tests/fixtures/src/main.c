@@ -4,6 +4,7 @@
  * "input" reads the first controller every frame.
  * "sprite" moves one sprite with the sprite engine.
  * "dma" sends tiles and a tilemap row through the DMA queue every frame.
+ * "lz4w" and "aplib" draw the same image from a compressed resource.
  * "probe" adds FIXTURE_PROBE bytes of retained data, to check the measurement.
  * "hang" never waits for VBlank, to check that the emulator run reports it.
  */
@@ -11,6 +12,12 @@
 
 #ifdef FIXTURE_SPRITE
 #include "sprite.h"
+#endif
+
+#ifdef FIXTURE_IMAGE
+#include "image.h"
+
+volatile u16 fixtureCompression;    /* how the drawn tiles were stored */
 #endif
 
 #ifdef FIXTURE_DMA
@@ -54,6 +61,15 @@ int main(bool hardReset)
 {
 #ifdef FIXTURE_TEXT
     VDP_drawText("SGDK fixture", 14, 13);
+#endif
+
+#ifdef FIXTURE_IMAGE
+    fixtureCompression = fixtureImage.tileset->compression;
+    VDP_drawImageEx(BG_A, &fixtureImage,
+                    TILE_ATTR_FULL(PAL1, FALSE, FALSE, FALSE, TILE_USER_INDEX),
+                    12, 10, FALSE, TRUE);
+    /* The image palette has 64 entries. Loading it at PAL1 would reach PAL0. */
+    PAL_setPalette(PAL1, fixtureImage.palette->data, DMA);
 #endif
 
 #ifdef FIXTURE_SPRITE

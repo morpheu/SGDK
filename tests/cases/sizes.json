@@ -3,5 +3,7 @@
   "text": { "rom_unpadded": 30944, "rom_packaged": 131072, "ram_static": 1424 },
   "input": { "rom_unpadded": 30972, "rom_packaged": 131072, "ram_static": 1428 },
   "sprite": { "rom_unpadded": 34636, "rom_packaged": 131072, "ram_static": 1436 },
-  "dma": { "rom_unpadded": 33404, "rom_packaged": 131072, "ram_static": 2014 }
+  "dma": { "rom_unpadded": 33404, "rom_packaged": 131072, "ram_static": 2014 },
+  "lz4w": { "rom_unpadded": 33204, "rom_packaged": 131072, "ram_static": 1428 },
+  "aplib": { "rom_unpadded": 33140, "rom_packaged": 131072, "ram_static": 1428 }
 }

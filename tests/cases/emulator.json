@@ -39,6 +39,24 @@
       "frame_sha256": "ebf15a4df0cd416d3fb25af97855f15e969f1bdfe344d601cfd3cae6d5c1dd0a"
     }
   },
+  "lz4w": {
+    "fixture": "lz4w",
+    "checkpoints": [120, 180],
+    "expect": {
+      "counter_advance": 60,
+      "frame_sha256": "49f16505723ef08653baf817114e68fc55aa3d5f359ec22732b0379557f05be1",
+      "memory": { "last": { "fixtureCompression": 2 } }
+    }
+  },
+  "aplib": {
+    "fixture": "aplib",
+    "checkpoints": [120, 180],
+    "expect": {
+      "counter_advance": 60,
+      "frame_sha256": "49f16505723ef08653baf817114e68fc55aa3d5f359ec22732b0379557f05be1",
+      "memory": { "last": { "fixtureCompression": 1 } }
+    }
+  },
   "text": {
     "fixture": "text",
     "checkpoints": [120, 180],

@@ -14,7 +14,8 @@ import report
 import sdk
 
 FIXTURES = {"minimal": "", "text": "FIXTURE_TEXT", "input": "FIXTURE_INPUT",
-            "sprite": "FIXTURE_SPRITE", "dma": "FIXTURE_DMA"}
+            "sprite": "FIXTURE_SPRITE", "dma": "FIXTURE_DMA",
+            "lz4w": "FIXTURE_IMAGE", "aplib": "FIXTURE_IMAGE"}
 PROBE_BYTES = 4096
 
 

@@ -31,6 +31,7 @@ that a known block of retained data is measured with its exact size.
 | `input` | `minimal` plus reading the first controller every frame. |
 | `sprite` | `minimal` plus one sprite moved by the sprite engine. Resources are in `fixtures/res/`. |
 | `dma` | `minimal` plus tiles and a tilemap row sent through the DMA queue every frame. |
+| `lz4w`, `aplib` | `minimal` plus drawing an image from a resource compressed in that format. |
 | `probe` | `minimal` plus 4096 bytes of retained data. Used only by `test`. |
 
 ## Regression
@@ -65,7 +66,7 @@ give the two frames to inspect and what to expect:
 The `input` case presses each of the eight buttons of a 3-button pad in turn and
 then holds two. It does not cover X, Y, Z and Mode, a second controller or other
 devices. The `sprite` case does not cover animation or many sprites. No case
-covers sound, maps, scrolling or compressed resources.
+covers sound, maps or scrolling.
 
 Each run also checks the runner itself: a wrong expected hash, a ROM that never
 waits for VBlank and the `input` case without its button presses must all be

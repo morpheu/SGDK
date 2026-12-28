@@ -19,8 +19,10 @@ for fixture in "$@"; do
     project="$work/fixtures/$name"
     mkdir -p "$project/src"
     cp "$input"/tests/fixtures/src/*.c "$project/src/"
-    # Only the sprite fixture gets resources, so that the others do not change.
-    if [ "$define" = FIXTURE_SPRITE ]; then cp -R "$input/tests/fixtures/res" "$project/"; fi
+    # Resources belong to one fixture, so that the others do not change.
+    if [ -d "$input/tests/fixtures/$name/res" ]; then
+        cp -R "$input/tests/fixtures/$name/res" "$project/"
+    fi
     cd "$project"
     # --build-id=none: the Linux binutils note would land at address 0, on top
     # of the 68000 vector table.

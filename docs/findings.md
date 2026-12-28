@@ -1,0 +1,26 @@
+# Findings
+
+Problems observed while building the test suite that are not fixed. Each one
+needs a test that reproduces it before any change.
+
+## IMAGE palettes have 64 entries and can overwrite other palettes
+
+Observed at revision `325abeb7`, in Genesis Plus GX.
+
+- `rescomp` gave an `IMAGE` resource made from a 16-colour indexed PNG a palette
+  of 64 entries. The first 16 are the image colours and the rest repeat the last
+  one.
+- `VDP_drawImageEx` with `loadpal` and a base tile in `PAL1` loads all entries,
+  starting at colour 16. Colour 0 of `PAL0`, the background, changed to the last
+  image colour.
+- Likely cause, not yet confirmed: the write of 80 colours passes the end of CRAM
+  and wraps to the start.
+- Workaround: pass `loadpal` as `FALSE` and load 16 colours with
+  `PAL_setPalette`.
+- Not checked: other PNG files, upstream issues and real hardware.
+
+## Test builds use a flag that games do not get
+
+The test builds pass `-fno-store-merging` to avoid word writes at odd addresses.
+[makefile.gen](../makefile.gen) and [makelib.gen](../makelib.gen) do not. It is
+not known whether SGDK code is affected without it, or how the flag changes sizes.
