@@ -109,3 +109,18 @@ on by default. 3 and 6 button pads are always supported.
   request, so the port keeps the support it had.
 - Rebuild the library after changing them.
 - Tests: the `joy-off-*` emulator cases. Not verified on hardware.
+
+## Upgrading a project from SGDK 2.11
+
+These changes come from upstream, between v2.11 and the base of this fork. They
+were found by building an existing game.
+
+- `Z80_getLoadedDriver` returns `s16` instead of `u16`. Code that compares it
+  with `(u16) Z80_DRIVER_CUSTOM` is now always false. A custom sound driver is
+  then treated as not loaded: it can fall silent or reload on every command.
+  Comparing `(s16) Z80_getLoadedDriver()` with `(s16) Z80_DRIVER_CUSTOM` works
+  on both versions. The compiler reports it with `-Wtype-limits`.
+- The ROM header source is now `src/rom_header.c`, not `src/boot/rom_head.c`.
+  Delete the generated `src/boot/` directory, after copying any changes made to
+  `rom_head.c` into `src/rom_header.c`. Otherwise the old `sega.s` is assembled
+  and the build fails on `out/rom_head.bin`.
