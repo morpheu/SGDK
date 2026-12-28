@@ -6,7 +6,14 @@
  *
  * script: comma separated, frames counted from 1
  *   dump@<frame>                 write frame_<frame>.ppm and ram_<frame>.bin
- *   <first>-<last>:<button>      hold up, down, left, right, a, b, c or start
+ *   port<1|2>=<device>           pad3, pad6, mouse, teamplayer3, teamplayer6 or
+ *                                wayplay6 (both ports, give it as port1). Applied
+ *                                in order. The core reads the pad type of player
+ *                                n from slot n, while a multitap on port 2 sets
+ *                                slots 5 to 8: see the cases that mix them.
+ *   <first>-<last>:[<n>.]<input> hold an input of player n (default 1): up, down,
+ *                                left, right, a, b, c, start, x, y, z, mode, or
+ *                                for a mouse: mleft, mright, mx (moves right)
  *
  * The console region is fixed to NTSC US and every run is a cold boot.
  * ram_*.bin is the RAM as the core exposes it: 16-bit words in host order.
@@ -24,7 +31,9 @@
 #define MAX_ITEMS 256
 #define MAX_WIDTH 1024
 
-static struct { unsigned first, last, id; } holds[MAX_ITEMS];
+static struct { unsigned first, last, player, device, id; } holds[MAX_ITEMS];
+static struct { unsigned port, id; } devices[8];
+static unsigned n_devices;
 static unsigned dumps[MAX_ITEMS], n_holds, n_dumps, frame;
 static const char *out_dir;
 static enum retro_pixel_format pixel_format = RETRO_PIXEL_FORMAT_0RGB1555;
@@ -41,33 +50,66 @@ static void die(const char *format, ...)
     exit(2);
 }
 
-static unsigned button(const char *name)
+/* Device numbers of Genesis Plus GX (libretro.c). */
+static unsigned controller(const char *name)
 {
-    /* Genesis Plus GX maps Mega Drive A, B, C to RetroPad Y, B, A. */
     static const struct { const char *name; unsigned id; } map[] = {
-        { "up", RETRO_DEVICE_ID_JOYPAD_UP }, { "down", RETRO_DEVICE_ID_JOYPAD_DOWN },
-        { "left", RETRO_DEVICE_ID_JOYPAD_LEFT }, { "right", RETRO_DEVICE_ID_JOYPAD_RIGHT },
-        { "a", RETRO_DEVICE_ID_JOYPAD_Y }, { "b", RETRO_DEVICE_ID_JOYPAD_B },
-        { "c", RETRO_DEVICE_ID_JOYPAD_A }, { "start", RETRO_DEVICE_ID_JOYPAD_START },
+        { "pad3", RETRO_DEVICE_SUBCLASS(RETRO_DEVICE_JOYPAD, 0) },
+        { "pad6", RETRO_DEVICE_SUBCLASS(RETRO_DEVICE_JOYPAD, 1) },
+        { "wayplay6", RETRO_DEVICE_SUBCLASS(RETRO_DEVICE_JOYPAD, 4) },
+        { "teamplayer3", RETRO_DEVICE_SUBCLASS(RETRO_DEVICE_JOYPAD, 5) },
+        { "teamplayer6", RETRO_DEVICE_SUBCLASS(RETRO_DEVICE_JOYPAD, 6) },
+        { "mouse", RETRO_DEVICE_MOUSE },
     };
     for (size_t i = 0; i < sizeof map / sizeof map[0]; i++)
         if (!strcmp(map[i].name, name))
             return map[i].id;
-    die("unknown button: %s", name);
+    die("unknown device: %s", name);
     return 0;
+}
+
+static void input_name(const char *name, unsigned *device, unsigned *id)
+{
+    /* Genesis Plus GX maps Mega Drive A, B, C, X, Y, Z, Mode to RetroPad
+     * Y, B, A, L, X, R, Select. */
+    static const struct { const char *name; unsigned device, id; } map[] = {
+#define PAD(name, id) { name, RETRO_DEVICE_JOYPAD, RETRO_DEVICE_ID_JOYPAD_##id }
+        PAD("up", UP), PAD("down", DOWN), PAD("left", LEFT), PAD("right", RIGHT),
+        PAD("a", Y), PAD("b", B), PAD("c", A), PAD("start", START),
+        PAD("x", L), PAD("y", X), PAD("z", R), PAD("mode", SELECT),
+        { "mleft", RETRO_DEVICE_MOUSE, RETRO_DEVICE_ID_MOUSE_LEFT },
+        { "mright", RETRO_DEVICE_MOUSE, RETRO_DEVICE_ID_MOUSE_RIGHT },
+        { "mx", RETRO_DEVICE_MOUSE, RETRO_DEVICE_ID_MOUSE_X },
+    };
+    for (size_t i = 0; i < sizeof map / sizeof map[0]; i++)
+        if (!strcmp(map[i].name, name)) {
+            *device = map[i].device;
+            *id = map[i].id;
+            return;
+        }
+    die("unknown input: %s", name);
 }
 
 static void parse_script(char *script)
 {
     for (char *item = strtok(script, ","); item; item = strtok(NULL, ",")) {
-        unsigned first, last;
+        unsigned first, last, player = 1, port;
         char name[16];
         if (n_dumps < MAX_ITEMS && sscanf(item, "dump@%u", &first) == 1)
             dumps[n_dumps++] = first;
-        else if (n_holds < MAX_ITEMS && sscanf(item, "%u-%u:%15s", &first, &last, name) == 3) {
+        else if (n_devices < 8 && sscanf(item, "port%u=%15s", &port, name) == 2
+                 && port >= 1 && port <= 2) {
+            devices[n_devices].port = port - 1;
+            devices[n_devices++].id = controller(name);
+        }
+        else if (n_holds < MAX_ITEMS
+                 && (sscanf(item, "%u-%u:%u.%15s", &first, &last, &player, name) == 4
+                     || sscanf(item, "%u-%u:%15s", &first, &last, name) == 3)) {
             holds[n_holds].first = first;
             holds[n_holds].last = last;
-            holds[n_holds++].id = button(name);
+            holds[n_holds].player = player - 1;
+            input_name(name, &holds[n_holds].device, &holds[n_holds].id);
+            n_holds++;
         } else
             die("invalid directive: %s", item);
     }
@@ -133,11 +175,10 @@ static void input_poll(void) {}
 static int16_t input_state(unsigned port, unsigned device, unsigned index, unsigned id)
 {
     (void)index;
-    if (port != 0 || device != RETRO_DEVICE_JOYPAD)
-        return 0;
     for (unsigned i = 0; i < n_holds; i++)
-        if (holds[i].id == id && frame >= holds[i].first && frame <= holds[i].last)
-            return 1;
+        if (holds[i].player == port && holds[i].device == device && holds[i].id == id
+            && frame >= holds[i].first && frame <= holds[i].last)
+            return device == RETRO_DEVICE_MOUSE && id == RETRO_DEVICE_ID_MOUSE_X ? 8 : 1;
     return 0;
 }
 
@@ -198,6 +239,9 @@ int main(int argc, char **argv)
     struct retro_game_info game = { .path = argv[2], .data = rom, .size = (size_t)size };
     if (!CORE(bool, retro_load_game, const struct retro_game_info *)(&game))
         die("the core rejected the ROM");
+    for (unsigned i = 0; i < n_devices; i++)
+        CORE(void, retro_set_controller_port_device, unsigned, unsigned)(devices[i].port,
+                                                                         devices[i].id);
 
     void (*run_frame)(void) = CORE(void, retro_run, void);
     void *(*memory_data)(unsigned) = CORE(void *, retro_get_memory_data, unsigned);

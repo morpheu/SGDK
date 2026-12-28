@@ -73,3 +73,10 @@ fix in [differences.md](differences.md), was opened on 2026-12-28.
 | [issue #23](https://github.com/Stephane-D/SGDK/issues/23) | open | Feature request: add JASC-PAL palette support to rescomp | rescomp | low | low | Code: no JASC palette support | defer | Tool convenience. |
 | [issue #15](https://github.com/Stephane-D/SGDK/issues/15) | open | Makefile supporting variable overriding for tools. | build | low | low | Code: overridable outside Windows | already covered | Windows tools are fixed on purpose. |
 | [issue #5](https://github.com/Stephane-D/SGDK/issues/5) | open | Basic Tutorial outdated. | documentation | none | low | Report | decline | Tutorial. |
+
+## Notes on reproduction
+
+- [#326]: not reproduced in Genesis Plus GX on 2026-12-28. With a pad on port 1
+  and a Team Player enabled on port 2, all five controllers report the right type
+  and buttons (`joy-pad-and-teamplayer` case). The report used BlastEm. Hardware
+  was not checked.

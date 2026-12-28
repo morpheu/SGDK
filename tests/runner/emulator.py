@@ -28,7 +28,7 @@ WORK = sdk.OUT / "emulator"
 CASES = sdk.ROOT / "tests" / "cases" / "emulator.json"
 # "hang" never waits for VBlank. It proves that a stuck ROM is reported.
 FIXTURES = {"minimal": "", "text": "FIXTURE_TEXT", "input": "FIXTURE_INPUT",
-            "font": "FIXTURE_FONT",
+            "font": "FIXTURE_FONT", "joypads": "FIXTURE_JOYPADS",
             "sprite": "FIXTURE_SPRITE", "dma": "FIXTURE_DMA",
             "lz4w": "FIXTURE_IMAGE", "aplib": "FIXTURE_IMAGE",
             "dmaboundary": "", "plainlink": "",
@@ -84,6 +84,13 @@ def symbol_address(nm: str, name: str) -> int:
         if parts and parts[-1] == name:
             return int(parts[0], 16)
     raise report.Failed(f"symbol {name} is not in the ROM")
+
+
+def read_word(ram: bytes, symbols: str, name: str, byteorder: str = sys.byteorder) -> int:
+    """Read the word "symbol" or the word at index n of the array "symbol[n]"."""
+    symbol, _, index = name.partition("[")
+    offset = 2 * int(index.rstrip("]") or 0)
+    return read_u16(ram, symbol_address(symbols, symbol) + offset, byteorder)
 
 
 def read_ppm(path: Path) -> tuple[int, int, bytes]:
@@ -165,7 +172,7 @@ def run_case(name: str, case: dict, harness: Path, core: Path, build: Path) -> d
         for checkpoint, values in case["expect"].get("memory", {}).items():
             ram = (output / f"ram_{first if checkpoint == 'first' else last}.bin").read_bytes()
             observed["memory"][checkpoint] = {
-                name: read_u16(ram, symbol_address(symbols, name)) for name in values}
+                name: read_word(ram, symbols, name) for name in values}
         result.update(expected=case["expect"], observed=observed,
                       failures=evaluate(case["expect"], observed))
     except subprocess.TimeoutExpired:

@@ -34,6 +34,7 @@ that a known block of retained data is measured with its exact size.
 | `lz4w`, `aplib` | `minimal` plus drawing an image from a resource compressed in that format. |
 | `dmaboundary` | DMA transfers that cross a 128 KiB source boundary, read back from VRAM. It has its own `main.c` and is not part of the size report. |
 | `plainlink` | `minimal` linked without the test workaround for Linux toolchains. |
+| `joypads` | `minimal` that records the port type and each controller's type and buttons. Cases: 3 and 6 button pads, Team Player, pad plus Team Player, EA 4-Way Play and mouse. Light guns and trackball have no case. |
 | `font` | `minimal` that draws all 96 characters of the default font. |
 | `addresserror`, `illegal`, `zerodivide` | `minimal` that crashes after 60 frames. In release the screen must be fully red, over a full plane. |
 | `fullscreenerror` | A release crash with `RELEASE_ERROR_HANDLER` on, linked for this fixture only. |
@@ -87,6 +88,11 @@ runner never does this.
 The core runs with its default options and the region set to NTSC US. The
 harness must clear the value of every option it does not set, because the core
 reuses the structure. Until this was fixed, address errors were not emulated.
+
+A case chooses controllers with `port1=<device>` and drives player n with
+`<first>-<last>:<n>.<input>`; see `tests/emulator/run.c`. The core reads the pad
+type of player n from slot n, but a multitap on port 2 sets slots 5 to 8. A case
+that mixes a pad and a multitap first selects a multitap on port 1.
 
 ## Size reports
 

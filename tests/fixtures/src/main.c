@@ -2,6 +2,7 @@
  * Size and boot fixture. "minimal" initializes SGDK and waits for VBlank.
  * "text" is the same source with FIXTURE_TEXT, which adds one visible line.
  * "font" draws every character of the default font.
+ * "joypads" records the type and the buttons of every controller.
  * "input" reads the first controller every frame.
  * "sprite" moves one sprite with the sprite engine.
  * "dma" sends tiles and a tilemap row through the DMA queue every frame.
@@ -69,6 +70,13 @@ volatile u16 fixtureButtons;    /* buttons down in the last frame */
 volatile u16 fixtureSeen;       /* every button seen since boot */
 #endif
 
+#ifdef FIXTURE_JOYPADS
+volatile u16 fixturePortType[2];
+volatile u16 fixtureType[8];    /* JOY_getJoypadType of each controller */
+volatile u16 fixtureSeen[8];    /* every button seen since boot */
+volatile s16 fixtureMouseX;
+#endif
+
 #ifdef FIXTURE_PROBE
 __attribute__((externally_visible, used)) const u8 fixtureProbe[FIXTURE_PROBE] = { 1 };
 #endif
@@ -77,6 +85,18 @@ int main(bool hardReset)
 {
 #ifdef FIXTURE_TEXT
     VDP_drawText("SGDK fixture", 14, 13);
+#endif
+
+#ifdef FIXTURE_JOYPADS
+    /* Multitaps and mice are not always enabled by detection. */
+    for (u16 port = PORT_1; port <= PORT_2; port++)
+    {
+        fixturePortType[port] = JOY_getPortType(port);
+        if (fixturePortType[port] == PORT_TYPE_TEAMPLAYER)
+            JOY_setSupport(port, JOY_SUPPORT_TEAMPLAYER);
+        if (fixturePortType[port] == PORT_TYPE_MOUSE)
+            JOY_setSupport(port, JOY_SUPPORT_MOUSE);
+    }
 #endif
 
 #ifdef FIXTURE_FONT
@@ -127,6 +147,14 @@ int main(bool hardReset)
 #ifdef FIXTURE_INPUT
         fixtureButtons = JOY_readJoypad(JOY_1);
         fixtureSeen |= fixtureButtons;
+#endif
+#ifdef FIXTURE_JOYPADS
+        for (u16 i = 0; i < 8; i++)
+        {
+            fixtureType[i] = JOY_getJoypadType(i);
+            fixtureSeen[i] |= JOY_readJoypad(i);
+        }
+        fixtureMouseX = JOY_readJoypadX(JOY_1);
 #endif
 #ifdef FIXTURE_SPRITE
         SPR_setPosition(sprite, fixtureFrames & 0xFF, 100);
