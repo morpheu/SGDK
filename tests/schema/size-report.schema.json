@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "size-report and compare-report, schema version 1",
+  "type": "object",
+  "required": ["schema_version", "command", "status"],
+  "properties": {
+    "schema_version": { "const": 1 },
+    "command": { "type": "string" },
+    "status": { "enum": ["passed", "failed", "unavailable", "not_executed"] },
+    "error": { "type": "string" },
+    "units": { "const": "bytes" },
+    "revision": { "type": "string" },
+    "base_revision": { "type": "string" },
+    "dirty": { "type": "boolean" },
+    "image": { "type": "string" },
+    "tools": { "type": "object" },
+    "inputs": { "type": "object" },
+    "artifacts": { "type": "string" },
+    "fixtures": { "type": "object" },
+    "feature_costs": { "type": "object" },
+    "baseline": { "type": "object" },
+    "candidate": { "type": "object" },
+    "deltas": { "type": "object" }
+  }
+}

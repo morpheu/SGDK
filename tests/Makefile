@@ -2,8 +2,19 @@
 # See docs/testing.md.
 
 PYTHON ?= python3
+platform = $(if $(PLATFORM),--platform $(PLATFORM))
 
-.PHONY: test
+.PHONY: test test-host size-report compare
 
-test:
-	$(PYTHON) tests/runner/build.py $(if $(PLATFORM),--platform $(PLATFORM))
+test: test-host
+	$(PYTHON) tests/runner/build.py $(platform)
+
+test-host:
+	$(PYTHON) -m unittest discover -s tests/runner
+
+size-report:
+	$(PYTHON) tests/runner/size.py report $(platform)
+
+compare:
+	$(if $(BASE),,$(error usage: make -f tests/Makefile compare BASE=<commit>))
+	$(PYTHON) tests/runner/size.py compare --base $(BASE) $(if $(EXPECT_ZERO),--expect-zero) $(platform)

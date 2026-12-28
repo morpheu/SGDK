@@ -1,147 +1,69 @@
 #!/usr/bin/env python3
-"""Build SGDK and the fixtures twice from clean directories and compare hashes.
+"""Build SGDK and the fixtures twice, compare hashes and check the measurement.
 
-Exit status: 0 passed, 1 failed (build error or differing output),
-2 required infrastructure unavailable. The same outcome is in the JSON report.
+Exit status: 0 passed, 1 failed, 2 required infrastructure unavailable. The same
+outcome is in tests/out/build-report.json.
 """
 from __future__ import annotations
 
 import argparse
-import hashlib
-import json
-import shutil
-import subprocess
 import sys
-from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[2]
-OUT = ROOT / "tests" / "out"
-STAGE = OUT / "input"
+import measure
+import report
+import sdk
+
 FIXTURES = {"minimal": "", "text": "FIXTURE_TEXT"}
-# Everything the build reads. Changing this list changes the recorded inputs.
-INPUTS = [
-    "bin/*.jar", "common.mk", "makefile.gen", "makelib.gen", "md.ld",
-    "inc", "src", "res", "lib/libgcc.a", "tools/sjasm", "tools/bintos",
-    "tests/docker", "tests/fixtures",
-]
-# Deliberately different paths, so that output depending on them is detected.
-WORK_DIRS = ["/work/a", "/tmp/second-build-with-a-longer-path"]
+PROBE_BYTES = 4096
 
 
-class Unavailable(Exception):
-    pass
-
-
-def run(*command: str, log: Path | None = None) -> str:
-    try:
-        if log is None:
-            return subprocess.run(command, cwd=ROOT, check=True, capture_output=True,
-                                  text=True).stdout
-        with log.open("w") as stream:
-            subprocess.run(command, cwd=ROOT, check=True, stdout=stream,
-                           stderr=subprocess.STDOUT)
-        return ""
-    except FileNotFoundError as error:
-        raise Unavailable(f"{command[0]} not found") from error
-
-
-def sha256(path: Path) -> str:
-    return hashlib.sha256(path.read_bytes()).hexdigest()
-
-
-def stage_inputs() -> dict[str, str]:
-    """Copy tracked and non-ignored files to a fresh directory and hash them."""
-    names = run("git", "ls-files", "-z", "--cached", "--others", "--exclude-standard",
-                "--", *INPUTS).split("\0")
-    shutil.rmtree(STAGE, ignore_errors=True)
-    hashes = {}
-    for name in sorted(filter(None, names)):
-        source = ROOT / name
-        if not source.is_file():  # deleted in the working tree
-            continue
-        target = STAGE / name
-        target.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(source, target)
-        hashes[name] = sha256(target)
-    return hashes
-
-
-def build_image(platform: str | None, report: dict) -> str:
-    tag = "sgdk-fork-toolchain" + (f":{platform.split('/')[-1]}" if platform else "")
-    options = ["--platform", platform] if platform else []
-    try:
-        run("docker", "info")
-        run("docker", "build", *options, "--target", "toolchain", "-t", tag,
-            "-f", str(STAGE / "tests/docker/Dockerfile"), str(STAGE),
-            log=OUT / "image.log")
-    except subprocess.CalledProcessError as error:
-        raise Unavailable("Docker or the toolchain image is unavailable, "
-                          f"see {OUT / 'image.log'}") from error
-    report["image"] = run("docker", "image", "inspect", "-f", "{{.Id}}", tag).strip()
-    versions = run("docker", "run", "--rm", *options, tag, "sh", "-c",
-                   "uname -m; m68k-linux-gnu-gcc -dumpfullversion; "
-                   "m68k-linux-gnu-ld -v; make -v | head -1; java -version 2>&1 | head -1")
-    report["tools"] = dict(zip(("arch", "gcc", "binutils", "make", "java"),
-                               versions.splitlines()))
-    return tag
-
-
-def build_once(tag: str, platform: str | None, index: int) -> dict[str, str]:
-    output = OUT / f"build{index + 1}"
-    shutil.rmtree(output, ignore_errors=True)
-    output.mkdir(parents=True)
-    options = ["--platform", platform] if platform else []
-    run("docker", "run", "--rm", *options, "--network", "none",
-        "-v", f"{STAGE}:/input:ro", "-v", f"{output}:/output", tag,
-        "/input/tests/docker/build-fixtures.sh", "/input", WORK_DIRS[index], "/output",
-        *(f"{name}={define}" for name, define in FIXTURES.items()),
-        log=OUT / f"build{index + 1}.log")
-    return {path.relative_to(output).as_posix(): sha256(path)
-            for path in sorted(output.rglob("*")) if path.is_file()}
+def check_probe(build: "sdk.Path") -> dict:
+    """A known block of retained data must be reported with its size."""
+    library = (build / "lib/symbols.txt").read_text()
+    difference = measure.delta(measure.measure(build / "minimal", library),
+                               measure.measure(build / "probe", library))
+    grown = difference["totals"]["rom_unpadded"]
+    named = sum(count for label, count in difference["rom"].items()
+                if label.endswith(" fixtureProbe"))
+    result = {"expected_bytes": PROBE_BYTES, "rom_unpadded_delta": grown,
+              "attributed_to_probe": named,
+              "rom_packaged_delta": difference["totals"]["rom_packaged"]}
+    if (grown, named, result["rom_packaged_delta"]) != (PROBE_BYTES, PROBE_BYTES, 0):
+        raise report.Failed(f"retained data was not measured as expected: {result}")
+    return result
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--platform", help="Docker platform, for example linux/amd64")
     args = parser.parse_args()
+    fixtures = {**FIXTURES, "probe": f"FIXTURE_PROBE={PROBE_BYTES}"}
 
-    OUT.mkdir(parents=True, exist_ok=True)
-    report: dict = {"schema_version": 1, "command": " ".join(["build.py", *sys.argv[1:]])}
-    status, code = "passed", 0
-    try:
-        report["revision"] = run("git", "rev-parse", "HEAD").strip()
-        report["dirty"] = bool(run("git", "status", "--porcelain", "--", *INPUTS).strip())
-        report["inputs"] = stage_inputs()
-        report["fixtures"] = FIXTURES
-        tag = build_image(args.platform, report)
-        first, second = (build_once(tag, args.platform, i) for i in range(2))
-        report["outputs"] = first
-        report["differences"] = {
+    def body(result: dict) -> None:
+        staged = sdk.OUT / "input"
+        result["revision"] = sdk.run("git", "rev-parse", "HEAD").strip()
+        result["dirty"] = bool(sdk.run("git", "status", "--porcelain", "--",
+                                       *sdk.SDK_INPUTS, *sdk.TEST_INPUTS).strip())
+        result["inputs"] = sdk.stage(staged)
+        result["fixtures"] = fixtures
+        toolchain = sdk.Toolchain(staged, args.platform)
+        result.update(toolchain.describe())
+        builds = [sdk.OUT / "build1", sdk.OUT / "build2"]
+        for output, work in zip(builds, sdk.WORK_DIRS):
+            toolchain.build(staged, output, fixtures, work)
+        first, second = map(sdk.hash_tree, builds)
+        result["outputs"] = first
+        result["differences"] = {
             name: [first.get(name), second.get(name)]
             for name in sorted(first.keys() | second.keys())
             if first.get(name) != second.get(name)
         }
-        if report["differences"]:
-            status, code = "failed", 1
-    except Unavailable as error:
-        status, code, report["error"] = "unavailable", 2, str(error)
-    except subprocess.CalledProcessError as error:
-        status, code = "failed", 1
-        report["error"] = f"command failed with status {error.returncode}, see logs in {OUT}"
+        if result["differences"]:
+            raise report.Failed("differs between builds: " + ", ".join(result["differences"]))
+        result["probe"] = check_probe(builds[0])
 
-    report["status"] = status
-    path = OUT / "build-report.json"
-    path.write_text(json.dumps(report, indent=2) + "\n")
-
-    print(f"reproducible build: {status}")
-    if "error" in report:
-        print(f"  {report['error']}")
-    for name in report.get("differences", {}):
-        print(f"  differs between builds: {name}")
-    for name, digest in report.get("outputs", {}).items():
-        if name.endswith("rom.bin"):
-            print(f"  {name}: {(OUT / 'build1' / name).stat().st_size} bytes, {digest[:16]}")
-    print(f"  report: {path}")
+    result, code = report.execute("build-report", body)
+    report.summarize("reproducible build and size check", "build-report", result)
     return code
 
 

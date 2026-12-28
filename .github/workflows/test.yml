@@ -17,13 +17,20 @@ jobs:
       - name: Build twice and compare
         run: make -f tests/Makefile test
 
-      - name: Upload report, ROMs and logs
+      - name: Report ROM and RAM usage
+        run: make -f tests/Makefile size-report
+
+      - name: Compare the revision with itself
+        run: make -f tests/Makefile compare BASE=HEAD EXPECT_ZERO=1
+
+      - name: Upload reports, ROMs, maps and logs
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: build-report
           path: |
-            tests/out/build-report.json
-            tests/out/*.log
+            tests/out/*.json
+            tests/out/**/*.log
             tests/out/build1/
+            tests/out/candidate/build/
           if-no-files-found: warn

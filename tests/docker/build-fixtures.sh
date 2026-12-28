@@ -25,12 +25,32 @@ for fixture in "$@"; do
     cd "$project"
     # --build-id=none: the Linux binutils note would land at address 0, on top
     # of the 68000 vector table.
+    # The probe is retained data that no code refers to (see main.c).
+    keep=
+    if [ "${define%%=*}" = FIXTURE_PROBE ]; then keep="-Wl,--undefined=fixtureProbe"; fi
     make -f "/sgdk/makefile.gen" PREFIX=m68k-linux-gnu- \
         EXTRA_FLAGS="-fno-store-merging ${define:+-D$define}" \
-        LIBGCC="/sgdk/lib/libgcc.a -Wl,--build-id=none" release
+        LIBGCC="/sgdk/lib/libgcc.a -Wl,--build-id=none -Wl,-Map=rom.map $keep" release
+    # Newer revisions write to out/release, SGDK 2.11 writes to out.
+    built=out/release
+    [ -f "$built/rom.out" ] || built=out
     mkdir -p "$output/$name"
-    cp out/release/rom.bin out/release/rom.out out/release/symbol.txt "$output/$name/"
+    cp "$built/rom.bin" "$built/rom.out" "$built/symbol.txt" "$output/$name/"
+    # Inputs of the size measurement. The release build pads rom.bin in place,
+    # so the unpadded image comes from a second objcopy.
+    m68k-linux-gnu-objcopy -O binary "$built/rom.out" "$output/$name/unpadded.bin"
+    m68k-linux-gnu-objdump -h "$built/rom.out" | sed 1,3d >"$output/$name/sections.txt"
+    m68k-linux-gnu-nm -S -n "$built/rom.out" >"$output/$name/nm.txt"
+    m68k-linux-gnu-nm -A --defined-only "$built/sega.o" "$built"/src/*.o \
+        >"$output/$name/objects.txt"
+    # LTO object names in the map are random temporary files.
+    sed 's|/tmp/cc[A-Za-z0-9]*\.ltrans|/tmp/lto.ltrans|g' rom.map >"$output/$name/rom.map"
 done
 
 mkdir -p "$output/lib"
 cp /sgdk/lib/libmd.a /sgdk/lib/libmd_debug.a "$output/lib/"
+# Name to source object index used by the size attribution.
+{
+    m68k-linux-gnu-nm -A --defined-only /sgdk/lib/libmd.a
+    cat /sgdk/lib/symbols-static.txt
+} >"$output/lib/symbols.txt"

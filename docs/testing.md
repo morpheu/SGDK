@@ -1,7 +1,7 @@
 # Testing
 
-Status: phase 1 of [PLAN.md](../PLAN.md) (reproducible build). Size reports,
-and emulator checks are not implemented yet.
+Status: phases 1 and 2 of [PLAN.md](../PLAN.md) (reproducible build and size
+measurement). Emulator checks are not implemented yet.
 
 ## Prerequisites
 
@@ -18,17 +18,50 @@ make -f tests/Makefile test
 make -f tests/Makefile test PLATFORM=linux/amd64   # choose the Docker platform
 ```
 
-`test` builds the SDK libraries and both fixtures twice from clean directories
-and fails if any output differs.
+`test` runs the host tests of the runner, builds the SDK libraries and the
+fixtures twice from clean directories, fails if any output differs, and checks
+that a known block of retained data is measured with its exact size.
 
 | Fixture | Contents |
 | --- | --- |
 | `minimal` | Initializes SGDK and waits for VBlank. |
 | `text` | The same source with `FIXTURE_TEXT`, which draws one line of text. |
+| `probe` | `minimal` plus 4096 bytes of retained data. Used only by `test`. |
 
-GitHub Actions runs `test` on pushes and pull requests
-([test.yml](../.github/workflows/test.yml)) and uploads the report, the first
-build and the logs as the `build-report` artifact.
+## Size reports
+
+```sh
+make -f tests/Makefile size-report
+make -f tests/Makefile compare BASE=<commit>
+make -f tests/Makefile compare BASE=HEAD EXPECT_ZERO=1   # fail on any delta
+```
+
+`compare` builds the SDK of `BASE` and of the working tree with the same
+toolchain and fixtures. Deltas are candidate minus baseline, in bytes. A size
+difference does not fail the command unless `EXPECT_ZERO` is set.
+
+| Value | Meaning |
+| --- | --- |
+| `rom_unpadded` | Binary right after `objcopy`. Use it for comparisons. |
+| `rom_packaged`, `rom_padding` | Final ROM, aligned to 131072 bytes. |
+| `ram_static` | `.data` plus `.bss`. Heap and stack are not measured. |
+| `rom_without_owner` | ROM bytes that no source object could be assigned to. |
+
+ROM categories are `boot` (vectors, header and startup), `code`, `constants`,
+`resources`, `data` (initial values of variables) and `gaps` (alignment). The
+items add up to `rom_unpadded`.
+
+Limits of the attribution:
+
+- Link-time optimization merges the C code. It is divided by symbol, so the
+  bytes of an inlined function count for the function that received it.
+- Source objects come from symbol names, using a second `-O0` compilation of the
+  library that is never linked. Names defined by several files are `ambiguous`.
+- Strings and other data without a symbol are `unattributed`.
+
+GitHub Actions runs `test`, `size-report` and a self-comparison on pushes and
+pull requests ([test.yml](../.github/workflows/test.yml)) and uploads reports,
+ROMs, maps and logs as the `build-report` artifact.
 
 ## Inputs and outputs
 
@@ -37,11 +70,13 @@ are in `tests/out/`:
 
 | Path | Contents |
 | --- | --- |
+| `size-report.json`, `compare-report.json` | Totals, categories and items per fixture; deltas. [Schema](../tests/schema/size-report.schema.json). |
+| `baseline/`, `candidate/` | Inputs, build outputs and logs of the size commands. |
 | `build-report.json` | Status, revision, tool versions, input and output hashes, differences. |
 | `build1/`, `build2/` | ROM, ELF and symbols per fixture, plus both libraries. |
 | `image.log`, `build1.log`, `build2.log` | Full command output. |
 
-The report status is `passed`, `failed` or `unavailable`. The script exits with
+Each report status is `passed`, `failed` or `unavailable`. The scripts exit with
 0, 1 or 2 respectively. `make` returns nonzero for both failures, so read the
 status to tell them apart.
 

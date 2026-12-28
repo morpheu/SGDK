@@ -43,4 +43,21 @@ for type in release debug; do
     make -f makelib.gen PREFIX=m68k-linux-gnu- CC="$cc" \
         EXTRA_FLAGS=-fno-store-merging "$type"
 done
+# Static functions are not listed for the release library. A second compilation
+# at -O0, used only to index names by source file, lists them. Nothing from it is
+# linked into a ROM.
+index=$(mktemp -d)
+find src -name '*.c' ! -path 'src/boot/*' | sort | while read -r source; do
+    object=$(basename "$source" .c).o
+    # Best effort: older revisions lay out generated headers differently. The
+    # names of a file that does not compile are reported as "unknown".
+    if m68k-linux-gnu-gcc -m68000 -O0 -DSGDK_GCC -fms-extensions -fno-builtin -w \
+        -I. -Isrc -Iinc -Ires -Iout/release -c "$source" -o "$index/$object"; then
+        m68k-linux-gnu-nm --defined-only "$index/$object" \
+            | sed "s|^|lib/libmd.a:$object:|" >>lib/symbols-static.txt
+    else
+        echo "warning: $source is not in the symbol index"
+    fi
+done
+rm -rf "$index"
 rm -rf "$cc" out tools/sjasm/src/sjasm tools/sjasm/src/*.o
