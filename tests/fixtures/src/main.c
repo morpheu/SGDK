@@ -3,6 +3,7 @@
  * "text" is the same source with FIXTURE_TEXT, which adds one visible line.
  * "font" draws every character of the default font.
  * "joypads" records the type and the buttons of every controller.
+ * "lightgun", "trackball" and "phaser" are "joypads" that turn that support on.
  * "input" reads the first controller every frame.
  * "sprite" moves one sprite with the sprite engine.
  * "dma" sends tiles and a tilemap row through the DMA queue every frame.
@@ -70,7 +71,12 @@ volatile u16 fixtureButtons;    /* buttons down in the last frame */
 volatile u16 fixtureSeen;       /* every button seen since boot */
 #endif
 
+#if defined(FIXTURE_LIGHTGUN) || defined(FIXTURE_TRACKBALL) || defined(FIXTURE_PHASER)
+#define FIXTURE_JOYPADS
+#endif
+
 #ifdef FIXTURE_JOYPADS
+volatile u16 fixtureAxis[4];    /* X and Y of the first two controllers */
 volatile u16 fixturePortType[2];
 volatile u16 fixtureType[8];    /* JOY_getJoypadType of each controller */
 volatile u16 fixtureSeen[8];    /* every button seen since boot */
@@ -97,6 +103,21 @@ int main(bool hardReset)
         if (fixturePortType[port] == PORT_TYPE_MOUSE)
             JOY_setSupport(port, JOY_SUPPORT_MOUSE);
     }
+#endif
+    /* A light gun is only turned on for a port whose support is off. */
+#ifdef FIXTURE_LIGHTGUN
+    JOY_setSupport(PORT_2, JOY_SUPPORT_OFF);
+    if (fixturePortType[PORT_2] == PORT_TYPE_MENACER)
+        JOY_setSupport(PORT_2, JOY_SUPPORT_MENACER);
+    if (fixturePortType[PORT_2] == PORT_TYPE_JUSTIFIER)
+        JOY_setSupport(PORT_2, JOY_SUPPORT_JUSTIFIER_BOTH);
+#endif
+#ifdef FIXTURE_TRACKBALL
+    JOY_setSupport(PORT_1, JOY_SUPPORT_TRACKBALL);
+#endif
+#ifdef FIXTURE_PHASER
+    JOY_setSupport(PORT_1, JOY_SUPPORT_OFF);
+    JOY_setSupport(PORT_1, JOY_SUPPORT_PHASER);
 #endif
 
 #ifdef FIXTURE_FONT
@@ -155,6 +176,11 @@ int main(bool hardReset)
             fixtureSeen[i] |= JOY_readJoypad(i);
         }
         fixtureMouseX = JOY_readJoypadX(JOY_1);
+        for (u16 i = 0; i < 2; i++)
+        {
+            fixtureAxis[i * 2] = JOY_readJoypadX(i);
+            fixtureAxis[(i * 2) + 1] = JOY_readJoypadY(i);
+        }
 #endif
 #ifdef FIXTURE_SPRITE
         SPR_setPosition(sprite, fixtureFrames & 0xFF, 100);

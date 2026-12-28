@@ -11,9 +11,11 @@
  *                                in order. The core reads the pad type of player
  *                                n from slot n, while a multitap on port 2 sets
  *                                slots 5 to 8: see the cases that mix them.
+ *                                menacer and justifiers are always on port 2.
  *   <first>-<last>:[<n>.]<input> hold an input of player n (default 1): up, down,
  *                                left, right, a, b, c, start, x, y, z, mode, or
- *                                for a mouse: mleft, mright, mx (moves right)
+ *                                for a mouse: mleft, mright, mx (moves right),
+ *                                for a light gun: trigger, auxa, auxb, gunstart
  *
  * The console region is fixed to NTSC US and every run is a cold boot.
  * ram_*.bin is the RAM as the core exposes it: 16-bit words in host order.
@@ -60,6 +62,8 @@ static unsigned controller(const char *name)
         { "teamplayer3", RETRO_DEVICE_SUBCLASS(RETRO_DEVICE_JOYPAD, 5) },
         { "teamplayer6", RETRO_DEVICE_SUBCLASS(RETRO_DEVICE_JOYPAD, 6) },
         { "mouse", RETRO_DEVICE_MOUSE },
+        { "menacer", RETRO_DEVICE_SUBCLASS(RETRO_DEVICE_LIGHTGUN, 1) },
+        { "justifiers", RETRO_DEVICE_SUBCLASS(RETRO_DEVICE_LIGHTGUN, 2) },
     };
     for (size_t i = 0; i < sizeof map / sizeof map[0]; i++)
         if (!strcmp(map[i].name, name))
@@ -80,6 +84,8 @@ static void input_name(const char *name, unsigned *device, unsigned *id)
         { "mleft", RETRO_DEVICE_MOUSE, RETRO_DEVICE_ID_MOUSE_LEFT },
         { "mright", RETRO_DEVICE_MOUSE, RETRO_DEVICE_ID_MOUSE_RIGHT },
         { "mx", RETRO_DEVICE_MOUSE, RETRO_DEVICE_ID_MOUSE_X },
+#define GUN(name, id) { name, RETRO_DEVICE_LIGHTGUN, RETRO_DEVICE_ID_LIGHTGUN_##id }
+        GUN("trigger", TRIGGER), GUN("auxa", AUX_A), GUN("auxb", AUX_B), GUN("gunstart", START),
     };
     for (size_t i = 0; i < sizeof map / sizeof map[0]; i++)
         if (!strcmp(map[i].name, name)) {
@@ -123,6 +129,10 @@ static bool environment(unsigned command, void *data)
         return true;
     case RETRO_ENVIRONMENT_GET_VARIABLE: {
         struct retro_variable *variable = data;
+        if (!strcmp(variable->key, "genesis_plus_gx_gun_input")) {
+            variable->value = "lightgun"; /* the default without a value is touchscreen */
+            return true;
+        }
         if (strcmp(variable->key, "genesis_plus_gx_region_detect")) {
             /* The core reuses the structure. A stale value would be taken as the
              * setting of this option, so an unset option must be cleared. */
