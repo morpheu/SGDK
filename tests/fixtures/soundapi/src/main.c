@@ -126,6 +126,26 @@ __attribute__((aligned(256))) static const u8 sample[256];
 
 static void bus(void)
 {
+    begin(6000);
+    SND_PCM_loadDriver(TRUE);
+    KEEPS_BUS(SND_PCM_isPlaying())
+    KEEPS_BUS(SND_PCM_startPlay(sample, sizeof(sample), SOUND_PCM_RATE_8000, SOUND_PAN_CENTER, FALSE))
+    KEEPS_BUS(SND_PCM_stopPlay())
+
+    begin(7000);
+    SND_DPCM2_loadDriver(TRUE);
+    KEEPS_BUS(SND_DPCM2_isPlaying(SOUND_PCM_CH1_MSK))
+    KEEPS_BUS(SND_DPCM2_startPlay(sample, sizeof(sample), SOUND_PCM_CH_AUTO, FALSE))
+    KEEPS_BUS(SND_DPCM2_stopPlay(SOUND_PCM_CH1))
+
+    begin(8000);
+    SND_PCM4_loadDriver(TRUE);
+    KEEPS_BUS(SND_PCM4_isPlaying(SOUND_PCM_CH1_MSK))
+    KEEPS_BUS(SND_PCM4_startPlay(sample, sizeof(sample), SOUND_PCM_CH_AUTO, FALSE))
+    KEEPS_BUS(SND_PCM4_stopPlay(SOUND_PCM_CH1))
+    KEEPS_BUS(SND_PCM4_setVolume(SOUND_PCM_CH1, 7))
+    KEEPS_BUS(SND_PCM4_getVolume(SOUND_PCM_CH1))
+    check(SND_PCM4_getVolume(SOUND_PCM_CH1) == 7);
 }
 
 int main(bool hardReset)

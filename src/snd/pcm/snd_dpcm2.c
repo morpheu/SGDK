@@ -71,6 +71,7 @@ NO_INLINE bool SND_DPCM2_isPlaying(const u16 channel_mask)
     // load the appropriate driver if not already done
     SND_DPCM2_loadDriver(TRUE);
 
+    const bool busTaken = Z80_isBusTaken();
     Z80_requestBus(TRUE);
 
     // point to Z80 status
@@ -78,7 +79,7 @@ NO_INLINE bool SND_DPCM2_isPlaying(const u16 channel_mask)
     // play status
     ret = *pb & (channel_mask << Z80_DRV_STAT_PLAYING_SFT);
 
-    Z80_releaseBus();
+    if (!busTaken) Z80_releaseBus();
 
     return ret;
 }
@@ -93,6 +94,7 @@ NO_INLINE void SND_DPCM2_startPlay(const u8 *sample, const u32 len, const SoundP
     // load the appropriate driver if not already done
     SND_DPCM2_loadDriver(TRUE);
 
+    const bool busTaken = Z80_isBusTaken();
     Z80_requestBus(TRUE);
 
     // point to Z80 status
@@ -137,7 +139,7 @@ NO_INLINE void SND_DPCM2_startPlay(const u8 *sample, const u32 len, const SoundP
     if (loop) pb[1] |= (Z80_DRV_STAT_PLAYING << ch);
     else pb[1] &= ~(Z80_DRV_STAT_PLAYING << ch);
 
-    Z80_releaseBus();
+    if (!busTaken) Z80_releaseBus();
 }
 
 NO_INLINE void SND_DPCM2_stopPlay(const SoundPCMChannel channel)
@@ -148,6 +150,7 @@ NO_INLINE void SND_DPCM2_stopPlay(const SoundPCMChannel channel)
     // load the appropriate driver if not already done
     SND_DPCM2_loadDriver(TRUE);
 
+    const bool busTaken = Z80_isBusTaken();
     Z80_requestBus(TRUE);
 
     // point to Z80 internal parameters
@@ -167,6 +170,6 @@ NO_INLINE void SND_DPCM2_stopPlay(const SoundPCMChannel channel)
     pb[0] &= ~(Z80_DRV_STAT_PLAYING << channel);
     pb[1] &= ~(Z80_DRV_STAT_PLAYING << channel);
 
-    Z80_releaseBus();
+    if (!busTaken) Z80_releaseBus();
 }
 

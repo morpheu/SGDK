@@ -69,6 +69,7 @@ NO_INLINE bool SND_PCM_isPlaying(void)
     // load the appropriate driver if not already done
     SND_PCM_loadDriver(TRUE);
 
+    const bool busTaken = Z80_isBusTaken();
     Z80_requestBus(TRUE);
 
     // point to Z80 status
@@ -76,7 +77,7 @@ NO_INLINE bool SND_PCM_isPlaying(void)
     // play status
     ret = *pb & Z80_DRV_STAT_PLAYING;
 
-    Z80_releaseBus();
+    if (!busTaken) Z80_releaseBus();
 
     return ret;
 }
@@ -89,6 +90,7 @@ NO_INLINE void SND_PCM_startPlay(const u8 *sample, const u32 len, const SoundPcm
     // load the appropriate driver if not already done
     SND_PCM_loadDriver(TRUE);
 
+    const bool busTaken = Z80_isBusTaken();
     Z80_requestBus(TRUE);
 
     // point to Z80 base parameters
@@ -118,7 +120,7 @@ NO_INLINE void SND_PCM_startPlay(const u8 *sample, const u32 len, const SoundPcm
     if (loop) pb[1] |= Z80_DRV_STAT_PLAYING;
     else pb[1] &= ~Z80_DRV_STAT_PLAYING;
 
-    Z80_releaseBus();
+    if (!busTaken) Z80_releaseBus();
 }
 
 NO_INLINE void SND_PCM_stopPlay(void)
@@ -129,6 +131,7 @@ NO_INLINE void SND_PCM_stopPlay(void)
     // load the appropriate driver if not already done
     SND_PCM_loadDriver(TRUE);
 
+    const bool busTaken = Z80_isBusTaken();
     Z80_requestBus(TRUE);
 
     // point to Z80 internal parameters
@@ -148,5 +151,5 @@ NO_INLINE void SND_PCM_stopPlay(void)
     pb[0] &= ~Z80_DRV_STAT_PLAYING;
     pb[1] &= ~Z80_DRV_STAT_PLAYING;
 
-    Z80_releaseBus();
+    if (!busTaken) Z80_releaseBus();
 }
