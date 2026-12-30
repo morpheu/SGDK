@@ -107,6 +107,26 @@ rate of the driver divided by 32. PCM4 is documented as 16 kHz and measures abou
 15.35 kHz in the emulator. The values describe the emulator; they were not
 compared with hardware.
 
+## Benchmark
+
+```sh
+make -f tests/Makefile benchmark                  # scores of the working tree
+make -f tests/Makefile benchmark BASE=<commit>    # and the difference to a commit
+```
+
+It builds `sample/benchmark` with `BENCHMARK_UNATTENDED`, which runs the tests
+once without input and without the pauses around them, and reads the scores from
+RAM. Without the define the sample is the interactive one. The report has the
+median and worst score of each subtest over three repetitions; higher is better.
+
+- Region NTSC, measured by the sample itself, warm-up included in its own tests.
+- The emulator is deterministic, so repetitions are equal. A difference between
+  two builds can come from code layout alone: against upstream `d63c5bd2` on
+  2026-12-30, VRAM allocation was up to 2% lower and some bitmap scores moved by
+  about 1% either way. The cause was not looked into.
+- Differences are reported and never fail the command. It is not part of CI.
+- The scores are not hardware timing.
+
 ## Samples
 
 ```sh

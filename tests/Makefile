@@ -4,7 +4,7 @@
 PYTHON ?= python3
 platform = $(if $(PLATFORM),--platform $(PLATFORM))
 
-.PHONY: test test-host test-emulator regression size-report compare upstream-inventory samples
+.PHONY: test test-host test-emulator regression size-report compare upstream-inventory samples benchmark
 
 test: test-host
 	$(PYTHON) tests/runner/build.py $(platform)
@@ -27,6 +27,9 @@ compare:
 
 samples:
 	$(PYTHON) tests/runner/samples.py $(platform)
+
+benchmark:
+	$(PYTHON) tests/runner/benchmark.py $(if $(BASE),--base $(BASE)) $(platform)
 
 upstream-inventory:
 	$(PYTHON) tests/runner/inventory.py

@@ -16,6 +16,17 @@ extern u32 _bend;
 u16 detailledScores[MAX_TEST][MAX_SUBTEST];
 u16 scores[MAX_TEST];
 
+#ifdef BENCHMARK_UNATTENDED
+// Built this way the benchmark runs once, without input and without the pauses
+// around each test, for an emulator which reads the scores from RAM.
+volatile u16 benchmarkDone;
+#define WAIT_START()
+#define WAIT_SCREEN(ms)
+#else
+#define WAIT_START()        JOY_waitPress(JOY_1, BUTTON_START)
+#define WAIT_SCREEN(ms)     waitMs(ms)
+#endif
+
 
 // extern
 u16 executeMemsetTest(u16 *scores);
@@ -125,7 +136,12 @@ int main()
 
         postResume(globalScore);
 
-        JOY_waitPress(JOY_1, BUTTON_START);
+#ifdef BENCHMARK_UNATTENDED
+        benchmarkDone = TRUE;
+        while(TRUE) SYS_doVBlankProcess();
+#endif
+
+        WAIT_START();
         // fade text
         PAL_fadeOut(15, 15, 30, FALSE);
         // clear text
@@ -177,7 +193,7 @@ static void showIntroScreen()
     // fade text color to white
     PAL_fadeIn(15, 15, &col, 30, FALSE);
     // wait for Start button pressed
-    JOY_waitPress(JOY_1, BUTTON_START);
+    WAIT_START();
     // fade text
     PAL_fadeOut(15, 15, 30, FALSE);
     // clear text
@@ -203,7 +219,7 @@ static void preTest(char *title, s16 num)
     // fade text color to white
     PAL_fadeIn(15, 15, &col, 30, FALSE);
     // wait 3s
-    waitMs(3000);
+    WAIT_SCREEN(3000);
     // fade text
     PAL_fadeOut(15, 15, 30, FALSE);
     // clear text
@@ -239,7 +255,7 @@ static void postTest(char *title, u16 score, s16 num)
     // fade text color to white
     PAL_fadeIn(15, 15, &col, 30, FALSE);
     // wait 8s
-    waitMs(8000);
+    WAIT_SCREEN(8000);
     // fade text
     PAL_fadeOut(15, 15, 30, FALSE);
     // clear text
