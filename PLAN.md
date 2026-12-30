@@ -30,9 +30,9 @@ Manbow checkout.
 ## Status on 2026-12-28
 
 - Phases 1 to 4: done.
-- Phase 5: fixtures for input, controllers, sprites, maps, DMA, compression,
-  font and exceptions, and the samples compile. Still open: sound, host tests for
-  portable routines and conversion tools, unattended benchmark.
+- Phase 5: fixtures for input, controllers, sprites, maps, sound, DMA,
+  compression, font and exceptions, and the samples compile. Still open: host
+  tests for portable routines and conversion tools, unattended benchmark.
 - Phase 6: done once by hand at Manbow commit `8aeff18`, with no `test-manbow`
   command. It found the upgrade notes in [docs/differences.md](docs/differences.md).
 - Phase 7: no automation yet. On 2026-12-28 the maintainer tested by hand on a

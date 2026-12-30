@@ -7,6 +7,7 @@ in tests/cases/emulator.json. Expected values are never updated automatically.
 from __future__ import annotations
 
 import argparse
+import array
 import hashlib
 import json
 import os
@@ -28,7 +29,9 @@ WORK = sdk.OUT / "emulator"
 CASES = sdk.ROOT / "tests" / "cases" / "emulator.json"
 # "hang" never waits for VBlank. It proves that a stuck ROM is reported.
 FIXTURES = {"minimal": "", "text": "FIXTURE_TEXT", "input": "FIXTURE_INPUT",
-            "font": "FIXTURE_FONT", "mapjump": "FIXTURE_MAPJUMP", "mapscroll": "FIXTURE_MAP",
+            "font": "FIXTURE_FONT",
+            "soundpsg": "FIXTURE_SOUND=1", "soundpcm": "FIXTURE_SOUND=2", "sounddpcm2": "FIXTURE_SOUND=3", "soundpcm4": "FIXTURE_SOUND=4", "soundxgm": "FIXTURE_SOUND=5", "soundxgm2": "FIXTURE_SOUND=6", "soundxgm2pcm": "FIXTURE_SOUND=7",
+            "mapjump": "FIXTURE_MAPJUMP", "mapscroll": "FIXTURE_MAP",
             "maplz4w": "FIXTURE_MAP", "mapaplib": "FIXTURE_MAP", "joypads": "FIXTURE_JOYPADS", "nodevices": "FIXTURE_JOYPADS",
             "noguns": "FIXTURE_LIGHTGUN", "notrackball": "FIXTURE_TRACKBALL", "lightgun": "FIXTURE_LIGHTGUN",
             "trackball": "FIXTURE_TRACKBALL", "phaser": "FIXTURE_PHASER",
@@ -38,6 +41,8 @@ FIXTURES = {"minimal": "", "text": "FIXTURE_TEXT", "input": "FIXTURE_INPUT",
             "addresserror": "FIXTURE_CRASH=1", "illegal": "FIXTURE_CRASH=2", "zerodivide": "FIXTURE_CRASH=3",
             "fullscreenerror": "FIXTURE_CRASH=1", "debugerror": "FIXTURE_CRASH=1", "hang": "FIXTURE_HANG"}
 TIMEOUT_SECONDS = 60
+SILENCE_RMS = 50             # of 16 bit samples
+FREQUENCY_TOLERANCE = 0.02
 
 
 def build_emulator() -> tuple[Path, Path]:
@@ -128,6 +133,10 @@ def evaluate(expected: dict, observed: dict) -> list[str]:
             if found != value:
                 failures.append(f"{name} at the {checkpoint} checkpoint is {found:#06x}, "
                                 f"expected {value:#06x}")
+    for window, found in zip(expected.get("audio", []), observed.get("audio", [])):
+        message = check_audio(window, found)
+        if message:
+            failures.append(message)
     # Crash screens show addresses that change with the code, so they are only
     # required to differ from a given screen.
     if observed["frame_sha256"] in expected.get("frame_not_sha256", []):
@@ -142,6 +151,47 @@ def evaluate(expected: dict, observed: dict) -> list[str]:
     return failures
 
 
+def measure_audio(samples, rate: float) -> dict:
+    """Loudness and frequency of interleaved stereo samples.
+
+    The frequency counts rises through the mean, ignoring ripple smaller than
+    half of the loudness. It is only meaningful for a single tone.
+    """
+    mono = [(samples[i] + samples[i + 1]) / 2 for i in range(0, len(samples) - 1, 2)]
+    if not mono:
+        return {"rms": 0.0, "hz": 0.0}
+    mean = sum(mono) / len(mono)
+    rms = (sum((value - mean) ** 2 for value in mono) / len(mono)) ** 0.5
+    rises, low = [], False
+    for index, value in enumerate(mono):
+        if value - mean < -rms / 2:
+            low = True
+        elif low and value - mean > rms / 2:
+            rises.append(index)
+            low = False
+    hz = (len(rises) - 1) * rate / (rises[-1] - rises[0]) if len(rises) > 1 else 0.0
+    return {"rms": round(rms, 1), "hz": round(hz, 1)}
+
+
+def audio_window(output: Path, first: int, last: int) -> dict:
+    """Measure the audio of the frames first to last."""
+    counts = [int(line) for line in (output / "audio.frames").read_text().split()]
+    rate = float((output / "audio.rate").read_text())
+    samples = array.array("h", (output / "audio.raw").read_bytes())
+    return measure_audio(samples[2 * counts[first - 2]:2 * counts[last - 1]], rate)
+
+
+def check_audio(expected: dict, found: dict) -> str | None:
+    where = "audio of frames {}-{}".format(*expected["frames"])
+    if expected.get("silent"):
+        return None if found["rms"] < SILENCE_RMS else f"{where} is not silent: {found}"
+    if found["rms"] < SILENCE_RMS:
+        return f"{where} is silent"
+    if abs(found["hz"] - expected["hz"]) > expected["hz"] * FREQUENCY_TOLERANCE:
+        return f"{where} has {found['hz']} Hz, expected {expected['hz']}"
+    return None
+
+
 def screen_hash(path: Path) -> str:
     width, height, pixels = read_ppm(path)
     return hashlib.sha256(f"{width}x{height}\n".encode() + pixels).hexdigest()
@@ -153,7 +203,9 @@ def run_case(name: str, case: dict, harness: Path, core: Path, build: Path) -> d
     output.mkdir(parents=True)
     fixture = build / case["fixture"]
     first, last = case["checkpoints"]
-    script = ",".join([f"dump@{first}", f"dump@{last}", *case.get("input", [])])
+    windows = case["expect"].get("audio", [])
+    script = ",".join([f"dump@{first}", f"dump@{last}", *(["audio"] if windows else []),
+                       *case.get("input", [])])
     command = [str(harness), str(core), str(fixture / "rom.bin"), str(last), script, str(output)]
     result = {"fixture": case["fixture"], "checkpoints": [first, last],
               "artifacts": str(output), "replay": shlex.join(command)}
@@ -176,6 +228,8 @@ def run_case(name: str, case: dict, harness: Path, core: Path, build: Path) -> d
             ram = (output / f"ram_{first if checkpoint == 'first' else last}.bin").read_bytes()
             observed["memory"][checkpoint] = {
                 name: read_word(ram, symbols, name) for name in values}
+        if windows:
+            observed["audio"] = [audio_window(output, *window["frames"]) for window in windows]
         result.update(expected=case["expect"], observed=observed,
                       failures=evaluate(case["expect"], observed))
     except subprocess.TimeoutExpired:

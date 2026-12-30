@@ -31,3 +31,23 @@ not known whether SGDK code is affected without it, or how the flag changes size
 updated upstream. They do not include the changes in
 [differences.md](differences.md). Windows users of this fork have to rebuild the
 library with `build_lib.bat`. The tests always build it from source.
+
+## XGM_stopPlay does not always stop the music
+
+Observed with the `soundxgm` fixture in Genesis Plus GX, on 2026-12-30.
+
+- The tune is `tests/fixtures/sounddata/tone.vgm`: one PSG note, then 60 frames
+  without commands, looping. It starts at frame 60.
+- After `XGM_stopPlay` at frame 180 the note keeps playing. The driver no longer
+  consumes commands: the play command of the stop sequence stays pending, the
+  number of pending frames grows every VBlank and the driver's read address stays
+  inside `stop_xgm`.
+- With the stop at frame 181, `XGM_isPlaying` is false and the note also keeps
+  playing. With the stop at frame 195 the note stops.
+- A real song (`sample/snd/sound-test/res/sor2.xgm`) stopped at all three frames.
+- The SDK built from upstream `d63c5bd2` also keeps playing with the stop at
+  frame 180. SGDK 2.11 stops, about one second later.
+- Not known: the cause, whether songs used by games are affected, and what real
+  hardware does.
+- To reproduce: add a last audio window with `"silent": true` to the `soundxgm`
+  case in `tests/cases/emulator.json`.

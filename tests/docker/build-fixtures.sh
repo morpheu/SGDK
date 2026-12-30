@@ -12,6 +12,8 @@ shift 3
 # The SDK is always built at the same path: release LTO bytecode and debug
 # information record it. The fixtures are built in the work directory.
 "$input"/tests/docker/build-sdk.sh "$input" /sgdk
+# The resource compiler runs xgmtool to convert XGM music.
+gcc -O2 -w -I"$input/tools/xgmtool/inc" "$input"/tools/xgmtool/src/*.c -lm -o /sgdk/bin/xgmtool
 
 for fixture in "$@"; do
     name=${fixture%%=*}
@@ -19,6 +21,8 @@ for fixture in "$@"; do
     project="$work/fixtures/$name"
     mkdir -p "$project/src"
     cp "$input"/tests/fixtures/src/*.c "$project/src/"
+    # The sound fixtures share their source.
+    case $name in sound*) cp "$input"/tests/fixtures/sound/src/*.c "$project/src/" ;; esac
     # Sources of one fixture are added, and replace common files of the same name.
     if [ -d "$input/tests/fixtures/$name/src" ]; then
         cp "$input/tests/fixtures/$name/src"/* "$project/src/"

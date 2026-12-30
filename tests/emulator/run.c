@@ -6,6 +6,9 @@
  *
  * script: comma separated, frames counted from 1
  *   dump@<frame>                 write frame_<frame>.ppm and ram_<frame>.bin
+ *   audio                        write audio.raw (16 bit stereo, host order),
+ *                                audio.rate and audio.frames, the number of
+ *                                stereo samples at the end of each frame
  *   port<1|2>=<device>           pad3, pad6, mouse, teamplayer3, teamplayer6 or
  *                                wayplay6 (both ports, give it as port1). Applied
  *                                in order. The core reads the pad type of player
@@ -41,6 +44,9 @@ static const char *out_dir;
 static enum retro_pixel_format pixel_format = RETRO_PIXEL_FORMAT_0RGB1555;
 static uint8_t screen[MAX_WIDTH * MAX_WIDTH * 3];
 static unsigned width, height;
+static FILE *audio_file;
+static int want_audio;
+static size_t audio_samples;
 
 static void die(const char *format, ...)
 {
@@ -101,7 +107,9 @@ static void parse_script(char *script)
     for (char *item = strtok(script, ","); item; item = strtok(NULL, ",")) {
         unsigned first, last, player = 1, port;
         char name[16];
-        if (n_dumps < MAX_ITEMS && sscanf(item, "dump@%u", &first) == 1)
+        if (!strcmp(item, "audio"))
+            want_audio = 1;
+        else if (n_dumps < MAX_ITEMS && sscanf(item, "dump@%u", &first) == 1)
             dumps[n_dumps++] = first;
         else if (n_devices < 8 && sscanf(item, "port%u=%15s", &port, name) == 2
                  && port >= 1 && port <= 2) {
@@ -178,7 +186,13 @@ static void video(const void *data, unsigned w, unsigned h, size_t pitch)
     }
 }
 
-static size_t audio_batch(const int16_t *data, size_t count) { (void)data; return count; }
+static size_t audio_batch(const int16_t *data, size_t count)
+{
+    if (audio_file && fwrite(data, 2 * sizeof *data, count, audio_file) != count)
+        die("cannot write the audio");
+    audio_samples += count;
+    return count;
+}
 static void audio(int16_t left, int16_t right) { (void)left; (void)right; }
 static void input_poll(void) {}
 
@@ -257,8 +271,27 @@ int main(int argc, char **argv)
     void *(*memory_data)(unsigned) = CORE(void *, retro_get_memory_data, unsigned);
     size_t (*memory_size)(unsigned) = CORE(size_t, retro_get_memory_size, unsigned);
 
+    FILE *audio_frames = NULL;
+    if (want_audio) {
+        struct retro_system_av_info av;
+        CORE(void, retro_get_system_av_info, struct retro_system_av_info *)(&av);
+        char path[1024];
+        snprintf(path, sizeof path, "%s/audio.rate", out_dir);
+        FILE *rate = fopen(path, "w");
+        if (!rate || fprintf(rate, "%f\n", av.timing.sample_rate) < 0 || fclose(rate))
+            die("cannot write %s", path);
+        snprintf(path, sizeof path, "%s/audio.raw", out_dir);
+        audio_file = fopen(path, "wb");
+        snprintf(path, sizeof path, "%s/audio.frames", out_dir);
+        audio_frames = fopen(path, "w");
+        if (!audio_file || !audio_frames)
+            die("cannot create the audio files");
+    }
+
     for (frame = 1; frame <= total; frame++) {
         run_frame();
+        if (audio_frames)
+            fprintf(audio_frames, "%zu\n", audio_samples);
         for (unsigned i = 0; i < n_dumps; i++) {
             if (dumps[i] != frame)
                 continue;
@@ -271,6 +304,8 @@ int main(int argc, char **argv)
             write_file("ram", "bin", "", ram, memory_size(RETRO_MEMORY_SYSTEM_RAM));
         }
     }
+    if (audio_frames && (fclose(audio_frames) || fclose(audio_file)))
+        die("cannot write the audio");
     free(rom);
     free(script);
     return 0;

@@ -16,7 +16,7 @@ WORK_DIRS = ["/work/a", "/tmp/second-build-with-a-longer-path"]
 # Everything the build reads. Changing this list changes the recorded inputs.
 SDK_INPUTS = [
     "bin/*.jar", "common.mk", "makefile.gen", "makelib.gen", "md.ld",
-    "inc", "src", "res", "lib/libgcc.a", "tools/sjasm", "tools/bintos",
+    "inc", "src", "res", "lib/libgcc.a", "tools/sjasm", "tools/bintos", "tools/xgmtool",
 ]
 TEST_INPUTS = ["tests/docker", "tests/fixtures"]
 

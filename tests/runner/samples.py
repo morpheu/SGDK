@@ -29,7 +29,7 @@ def failures(samples: dict[str, dict[str, str]]) -> list[str]:
 def build(platform: str | None) -> dict[str, dict[str, str]]:
     staged, output = WORK / "input", WORK / "build"
     sdk.stage(staged)
-    for name in sdk.working_files(["sample", "tools/xgmtool"]):
+    for name in sdk.working_files(["sample"]):
         target = staged / name
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(sdk.ROOT / name, target)

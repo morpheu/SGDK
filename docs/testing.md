@@ -37,6 +37,7 @@ that a known block of retained data is measured with its exact size.
 | `joypads` | `minimal` that records the port type and each controller's type and buttons. Cases: 3 and 6 button pads, Team Player, pad plus Team Player, EA 4-Way Play and mouse. `lightgun`, `trackball` and `phaser` turn that support on: Menacer and Justifiers are emulated, while the trackball and Phaser cases only check the code path, with a pad answering on the port. |
 | `nodevices`, `noguns`, `notrackball` | `joypads`, `lightgun` and `trackball` with the four `JOY_ENABLE_*` options off, linked for these fixtures only. |
 | `mapjump`, `mapscroll`, `maplz4w`, `mapaplib` | A 1024x512 level (`tests/fixtures/mapdata/`). The first draws one camera position, the others scroll to it in every direction. All four must show the same screen, which was compared pixel by pixel with the image when it was recorded. The last two cover compressed block data. |
+| `soundpsg`, `soundpcm`, `sounddpcm2`, `soundpcm4`, `soundxgm`, `soundxgm2`, `soundxgm2pcm` | One case for each way of making sound. A tone starts after 60 frames and stops after 180: the audio must be silent, then have the recorded frequency, then be silent again, and the driver must report the same. `soundpsg` also checks that a custom driver reads as `Z80_DRIVER_CUSTOM`. `soundxgm` does not check the stop (see `findings.md`). |
 | `font` | `minimal` that draws all 96 characters of the default font. |
 | `addresserror`, `illegal`, `zerodivide` | `minimal` that crashes after 60 frames. In release the screen must be fully red, over a full plane. |
 | `fullscreenerror` | A release crash with `RELEASE_ERROR_HANDLER` on, linked for this fixture only. |
@@ -95,6 +96,14 @@ A case chooses controllers with `port1=<device>` and drives player n with
 `<first>-<last>:<n>.<input>`; see `tests/emulator/run.c`. The core reads the pad
 type of player n from slot n, but a multitap on port 2 sets slots 5 to 8. A case
 that mixes a pad and a multitap first selects a multitap on port 1.
+
+An `audio` expectation gives a range of frames and either `"silent": true` or
+`"hz"`, checked within 2%. The frequency is measured by counting waves, so it
+only means something for a single tone. The PCM fixtures play a square wave with
+a period of 32 samples (`tests/fixtures/sounddata/`), so the value is the playback
+rate of the driver divided by 32. PCM4 is documented as 16 kHz and measures about
+15.35 kHz in the emulator. The values describe the emulator; they were not
+compared with hardware.
 
 ## Samples
 

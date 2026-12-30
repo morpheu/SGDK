@@ -153,6 +153,82 @@
     "checkpoints": [240, 300],
     "expect": { "counter_advance": 60, "frame_sha256": "2e1ea099cac2dda17fc495c322de7e2fc336e8a3aa58ac371363a6c29d2ea9d3" }
   },
+  "soundpsg": {
+    "fixture": "soundpsg",
+    "checkpoints": [120, 300],
+    "expect": { "counter_advance": 180,
+      "audio": [
+        {"frames": [40, 70], "silent": true},
+        {"frames": [100, 190], "hz": 440},
+        {"frames": [240, 295], "silent": true}],
+      "memory": { "first": {"fixtureDriver": 65535, "fixtureCustom": 1},
+                  "last": {"fixtureDriver": 65535, "fixtureCustom": 1} } }
+  },
+  "soundpcm": {
+    "fixture": "soundpcm",
+    "checkpoints": [120, 300],
+    "expect": { "counter_advance": 180,
+      "audio": [
+        {"frames": [40, 70], "silent": true},
+        {"frames": [100, 190], "hz": 497.5},
+        {"frames": [240, 295], "silent": true}],
+      "memory": { "first": {"fixtureDriver": 1, "fixturePlaying": 1},
+                  "last": {"fixtureDriver": 1, "fixturePlaying": 0} } }
+  },
+  "sounddpcm2": {
+    "fixture": "sounddpcm2",
+    "checkpoints": [120, 300],
+    "expect": { "counter_advance": 180,
+      "audio": [
+        {"frames": [40, 70], "silent": true},
+        {"frames": [100, 190], "hz": 679.2},
+        {"frames": [240, 295], "silent": true}],
+      "memory": { "first": {"fixtureDriver": 2, "fixturePlaying": 1},
+                  "last": {"fixtureDriver": 2, "fixturePlaying": 0} } }
+  },
+  "soundpcm4": {
+    "fixture": "soundpcm4",
+    "checkpoints": [120, 300],
+    "expect": { "counter_advance": 180,
+      "audio": [
+        {"frames": [40, 70], "silent": true},
+        {"frames": [100, 190], "hz": 479.6},
+        {"frames": [240, 295], "silent": true}],
+      "memory": { "first": {"fixtureDriver": 3, "fixturePlaying": 1},
+                  "last": {"fixtureDriver": 3, "fixturePlaying": 0} } }
+  },
+  "soundxgm": {
+    "fixture": "soundxgm",
+    "checkpoints": [120, 300],
+    "expect": { "counter_advance": 180,
+      "audio": [
+        {"frames": [40, 70], "silent": true},
+        {"frames": [100, 190], "hz": 440}],
+      "memory": { "first": {"fixtureDriver": 4, "fixturePlaying": 1},
+                  "last": {"fixtureDriver": 4} } }
+  },
+  "soundxgm2": {
+    "fixture": "soundxgm2",
+    "checkpoints": [120, 300],
+    "expect": { "counter_advance": 180,
+      "audio": [
+        {"frames": [40, 70], "silent": true},
+        {"frames": [100, 190], "hz": 440},
+        {"frames": [240, 295], "silent": true}],
+      "memory": { "first": {"fixtureDriver": 5, "fixturePlaying": 1},
+                  "last": {"fixtureDriver": 5, "fixturePlaying": 0} } }
+  },
+  "soundxgm2pcm": {
+    "fixture": "soundxgm2pcm",
+    "checkpoints": [120, 300],
+    "expect": { "counter_advance": 180,
+      "audio": [
+        {"frames": [40, 70], "silent": true},
+        {"frames": [100, 190], "hz": 414.6},
+        {"frames": [240, 295], "silent": true}],
+      "memory": { "first": {"fixtureDriver": 5, "fixturePlaying": 1},
+                  "last": {"fixtureDriver": 5, "fixturePlaying": 0} } }
+  },
   "text": {
     "fixture": "text",
     "checkpoints": [120, 180],
