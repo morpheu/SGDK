@@ -9,3 +9,4 @@ u32 value32(void);
 
 void heapChecks(void);
 void textChecks(void);
+void extraChecks(void);
