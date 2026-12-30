@@ -142,10 +142,28 @@ static void testSetDefinition(void)
     check(SPR_addSprite(&def4, 0, 0, 0) == NULL);
 }
 
+static void testVRAMTileIndex(void)
+{
+    begin(300);
+    SPR_initEx(16);
+
+    Sprite* owner = SPR_addSprite(&def4, 0, 0, 0);
+    /* shows the tiles of the first sprite */
+    Sprite* manual = SPR_addSpriteEx(&def4, 0, 0, owner->attribut, SPR_FLAG_AUTO_TILE_UPLOAD);
+    Sprite* filler = SPR_addSprite(&def12, 0, 0, 0);
+
+    check(filler != NULL);
+    check(!SPR_setVRAMTileIndex(manual, -1));
+    check((manual->status & SPR_FLAG_AUTO_VRAM_ALLOC) == 0);
+    SPR_releaseSprite(manual);
+    check(SPR_getFreeVRAM() == 0);
+}
+
 int main(bool hardReset)
 {
     testFlags();
     testSetDefinition();
+    testVRAMTileIndex();
     SPR_end();
     fixtureDone = 1;
 

@@ -1399,9 +1399,7 @@ bool SPR_setVRAMTileIndex(Sprite* sprite, s16 value)
             // can't allocate ?
             if (newInd < 0)
             {
-                // save status and return FALSE
-                sprite->status = status;
-
+                // the sprite stays in manual allocation
                 END_PROFIL(PROFIL_SET_VRAM_IND)
 
                 return FALSE;
