@@ -1160,6 +1160,9 @@ NO_INLINE bool BMP_drawBitmapScaled(const Bitmap *bitmap, u16 x, u16 y, u16 w, u
 // works only for 8 bits image (x doubled)
 NO_INLINE void BMP_scale(const u8 *src_buf, u16 src_wb, u16 src_h, u16 src_pitch, u8 *dst_buf, u16 dst_wb, u16 dst_h, u16 dst_pitch)
 {
+    // nothing to draw, and the sizes are divisors below
+    if (!dst_wb || !dst_h) return;
+
     const s32 yd = mulu(divu(src_h, dst_h), src_wb) - src_wb;
     const u16 yr = modu(src_h, dst_h);
     const u32 xd = divu(src_wb, dst_wb);

@@ -320,6 +320,16 @@ static void testEmptyPixels(void)
 static const u8 image[4 * 8] = { 0x11, 0x11, 0x11, 0x11, 0x11, 0x11, 0x11, 0x11 };
 static const Bitmap bitmap = { COMPRESSION_NONE, 8, 8, NULL, image };
 
+static void testEmptyImage(void)
+{
+    begin(500);
+    BMP_clear();
+    check(BMP_drawBitmapScaled(&bitmap, 0, 0, 0, 0, FALSE));
+    check(blank());
+    check(BMP_drawBitmapScaled(&bitmap, 0, 0, 1, 8, FALSE));
+    check(blank());
+}
+
 int main(bool hardReset)
 {
     BMP_init(FALSE, BG_A, PAL0, FALSE);
@@ -327,6 +337,7 @@ int main(bool hardReset)
     testLines();
     testPolygons();
     testEmptyPixels();
+    testEmptyImage();
     BMP_end();
     fixtureDone = 1;
 
