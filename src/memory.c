@@ -11,6 +11,9 @@
 
 #define USED        1
 
+// largest size which fits in 16 bits once the header is added and the size aligned
+#define MAX_ALLOC   0xFFFC
+
 
 // end of bss segment --> start of heap
 extern u32 _bend;
@@ -246,7 +249,7 @@ u16 MEM_getAllocated()
 
 NO_INLINE void* MEM_alloc(u16 size)
 {
-    if (size == 0)
+    if ((size == 0) || (size > MAX_ALLOC))
         return 0;
 
     // pack memory if requested
@@ -320,7 +323,7 @@ NO_INLINE void* MEM_alloc(u16 size)
 
 NO_INLINE void* MEM_allocAt(u32 addr, u16 size)
 {
-    if (size == 0)
+    if ((size == 0) || (size > MAX_ALLOC))
         return 0;
 
     // 2 bytes aligned
