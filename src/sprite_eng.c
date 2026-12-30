@@ -67,7 +67,7 @@ static u16 updateFrame(Sprite* sprite, u16 status);
 
 //static VDPSprite* updateSpriteTable(Sprite* sprite, VDPSprite* vdpSprite);
 
-static void loadTiles(Sprite* sprite);
+static bool loadTiles(Sprite* sprite);
 static Sprite* sortSprite(Sprite* sprite);
 static void moveAfter(Sprite* pos, Sprite* sprite);
 static u16 getSpriteIndex(Sprite* sprite);
@@ -1634,9 +1634,9 @@ NO_INLINE void SPR_update()
         {
             if (status & NEED_TILES_UPLOAD)
             {
-                loadTiles(sprite);
-                // tiles upload and sprite table done
-                status &= ~NEED_TILES_UPLOAD;
+                // try again on next update if the transfer could not be queued
+                if (loadTiles(sprite))
+                    status &= ~NEED_TILES_UPLOAD;
             }
 
             // update SAT now
@@ -2104,8 +2104,10 @@ static u16 updateFrame(Sprite* sprite, u16 status)
     return status;
 }
 
-static void loadTiles(Sprite* sprite)
+static bool loadTiles(Sprite* sprite)
 {
+    bool result = TRUE;
+
     START_PROFIL
 
     TileSet* tileset = sprite->frame->tileset;
@@ -2129,6 +2131,7 @@ static void loadTiles(Sprite* sprite)
 #if (LIB_LOG_LEVEL >= LOG_LEVEL_ERROR)
             else KLog("  loadTiles: unpack tileset failed (DMA temporary buffer is full)");
 #endif
+            result = (buf != NULL);
 
 #ifdef SPR_DEBUG
             char str1[32];
@@ -2145,7 +2148,7 @@ static void loadTiles(Sprite* sprite)
         else
         {
             // just queue DMA operation to transfer tileset data to VRAM
-            DMA_queueDma(DMA_VRAM, FAR_SAFE(tileset->tiles, lenInWord * 2), (sprite->attribut & TILE_INDEX_MASK) * 32, lenInWord, 2);
+            result = DMA_queueDma(DMA_VRAM, FAR_SAFE(tileset->tiles, lenInWord * 2), (sprite->attribut & TILE_INDEX_MASK) * 32, lenInWord, 2);
 
 #ifdef SPR_DEBUG
             KLog_U3("  loadTiles - queue DMA: from=", (u32) tileset->tiles, " to=", (sprite->attribut & TILE_INDEX_MASK) * 32, " size in word=", lenInWord);
@@ -2154,6 +2157,8 @@ static void loadTiles(Sprite* sprite)
     }
 
     END_PROFIL(PROFIL_LOADTILES)
+
+    return result;
 }
 
 static Sprite* sortSprite(Sprite* sprite)

@@ -181,12 +181,31 @@ static void testSpriteTable(void)
     check(readVRAM(end - 8) == 0x80 + (4 * 8));
 }
 
+static void testFullBuffer(void)
+{
+    begin(500);
+    SPR_initEx(16);
+
+    Sprite* s = SPR_addSprite(&defPacked, 0, 0, 0);
+    SYS_doVBlankProcess();
+
+    const u16 words = DMA_getBufferSize() / 2;
+
+    check(DMA_allocateTemp(words) != NULL);
+    SPR_update();
+    check((s->status & STATUS_TILES_UPLOAD) != 0);
+    DMA_releaseTemp(words);
+    SPR_releaseSprite(s);
+    update(1);
+}
+
 int main(bool hardReset)
 {
     testFlags();
     testSetDefinition();
     testVRAMTileIndex();
     testSpriteTable();
+    testFullBuffer();
     SPR_end();
     fixtureDone = 1;
 
