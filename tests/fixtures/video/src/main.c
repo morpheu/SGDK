@@ -163,6 +163,35 @@ static void capacity(void)
     DMA_setMaxTransferSize(0);
 }
 
+/* A transfer of no words writes nothing. */
+static void empty(void)
+{
+    begin(5000);
+    paint(FAR_SCRATCH, WORDS, 0xAAAA);
+
+    DMA_queueDma(DMA_VRAM, words, SCRATCH, 0, 2);
+    DMA_flushQueue();
+    VDP_waitDMACompletion();
+    check(painted(FAR_SCRATCH, WORDS, 0xAAAA));
+
+    paint(FAR_SCRATCH, WORDS, 0xAAAA);
+    DMA_doDma(DMA_VRAM, words, SCRATCH, 0, 2);
+    VDP_waitDMACompletion();
+    check(painted(FAR_SCRATCH, WORDS, 0xAAAA));
+
+    paint(FAR_SCRATCH, WORDS, 0xAAAA);
+    VDP_drawTextEx(BG_A, "", 0, 0, 0, DMA_QUEUE);
+    DMA_flushQueue();
+    VDP_waitDMACompletion();
+    check(painted(FAR_SCRATCH, WORDS, 0xAAAA));
+
+    paint(FAR_SCRATCH, WORDS, 0xAAAA);
+    VDP_setTileMapDataColumn(BG_A, words, 0, 0, 0, 1, DMA_QUEUE);
+    DMA_flushQueue();
+    VDP_waitDMACompletion();
+    check(painted(FAR_SCRATCH, WORDS, 0xAAAA));
+}
+
 /* cell (x, y) of BG_B */
 static u16 cell(u16 x, u16 y)
 {
@@ -396,6 +425,7 @@ int main(bool hardReset)
     regions();
     sprites();
     fades();
+    empty();
 
     /* the screen is drawn again, whatever the checks did to VRAM */
     VDP_resetScreen();

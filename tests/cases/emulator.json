@@ -239,7 +239,7 @@
     "fixture": "video",
     "checkpoints": [900, 960],
     "expect": { "counter_advance": 60,
-      "memory": { "last": { "fixtureDone": 1, "fixtureChecks": 2209, "fixtureFailures": 0, "fixtureFirstFailure": 0 } } }
+      "memory": { "last": { "fixtureDone": 1, "fixtureChecks": 2213, "fixtureFailures": 0, "fixtureFirstFailure": 0 } } }
   },
   "resources": {
     "fixture": "resources",

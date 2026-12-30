@@ -456,6 +456,9 @@ NO_INLINE bool DMA_queueDmaFast(u8 location, void* from, u16 to, u16 len, u16 st
     u32 fromAddr;
     DMAOpInfo *info;
 
+    // a length of 0 would mean 0x10000 words for the VDP
+    if (len == 0) return TRUE;
+
     // queue is full --> error
     if (queueIndex >= queueSize)
     {
@@ -565,6 +568,9 @@ void DMA_doDma(u8 location, void* from, u16 to, u16 len, s16 step)
 
 NO_INLINE void DMA_doDmaFast(u8 location, void* from, u16 to, u16 len, s16 step)
 {
+    // a length of 0 would mean 0x10000 words for the VDP
+    if (len == 0) return;
+
 #if (DMA_DISABLED != 0)
     // DMA disabled --> replace with software copy
     DMA_doCPUCopy(location, from, to, len, step);
