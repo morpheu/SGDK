@@ -14,9 +14,10 @@
 
 
 // forward
-static u16 getBitmapAllocSize(const Bitmap *bitmap);
-static u16 getTileSetAllocSize(const TileSet *tileset);
-static u16 getTileMapAllocSize(const TileMap *tilemap);
+static u32 getBitmapAllocSize(const Bitmap *bitmap);
+static u32 getTileSetAllocSize(const TileSet *tileset);
+static u32 getTileMapAllocSize(const TileMap *tilemap);
+static void *allocate(u32 size);
 static Bitmap *allocateBitmapInternal(void *adr);
 static TileSet *allocateTileSetInternal(void *adr);
 static TileMap *allocateTileMapInternal(void *adr);
@@ -829,19 +830,28 @@ void KLog_F4x(s16 numDec, char* t1, fix32 v1, char* t2, fix32 v2, char* t3, fix3
 }
 
 
-static u16 getBitmapAllocSize(const Bitmap *bitmap)
+static u32 getBitmapAllocSize(const Bitmap *bitmap)
 {
-    return (bitmap->w * bitmap->h) / 2;
+    return mulu(bitmap->w, bitmap->h) / 2;
 }
 
-static u16 getTileSetAllocSize(const TileSet *tileset)
+static u32 getTileSetAllocSize(const TileSet *tileset)
 {
-    return tileset->numTile * 32;
+    return mulu(tileset->numTile, 32);
 }
 
-static u16 getTileMapAllocSize(const TileMap *tilemap)
+static u32 getTileMapAllocSize(const TileMap *tilemap)
 {
-    return tilemap->w * tilemap->h * 2;
+    const u32 cells = mulu(tilemap->w, tilemap->h);
+
+    // keep the result from overflowing
+    return (cells > 0x8000) ? 0x10000 : (cells * 2);
+}
+
+// MEM_alloc takes a 16 bit size
+static void *allocate(u32 size)
+{
+    return (size > 0xFFFC) ? NULL : MEM_alloc(size);
 }
 
 
@@ -893,13 +903,13 @@ static TileMap *allocateTileMapInternal(void *adr)
 
 Bitmap *allocateBitmap(const Bitmap *bitmap)
 {
-    return allocateBitmapInternal(MEM_alloc(getBitmapAllocSize(bitmap) + sizeof(Bitmap)));
+    return allocateBitmapInternal(allocate(getBitmapAllocSize(bitmap) + sizeof(Bitmap)));
 }
 
 Bitmap *allocateBitmapEx(u16 width, u16 heigth)
 {
     // allocate
-    void *adr = MEM_alloc(((width * heigth) / 2) + sizeof(Bitmap));
+    void *adr = allocate((mulu(width, heigth) / 2) + sizeof(Bitmap));
     Bitmap *result = (Bitmap*) adr;
 
     if (result != NULL)
@@ -914,13 +924,13 @@ Bitmap *allocateBitmapEx(u16 width, u16 heigth)
 
 TileSet *allocateTileSet(const TileSet *tileset)
 {
-    return allocateTileSetInternal(MEM_alloc(getTileSetAllocSize(tileset) + sizeof(TileSet)));
+    return allocateTileSetInternal(allocate(getTileSetAllocSize(tileset) + sizeof(TileSet)));
 }
 
 TileSet *allocateTileSetEx(u16 numTile)
 {
     // allocate
-    void *adr = MEM_alloc((numTile * 32) + sizeof(TileSet));
+    void *adr = allocate(mulu(numTile, 32) + sizeof(TileSet));
     TileSet *result = (TileSet*) adr;
 
     if (result != NULL)
@@ -937,13 +947,14 @@ TileSet *allocateTileSetEx(u16 numTile)
 
 TileMap *allocateTileMap(const TileMap *tilemap)
 {
-    return allocateTileMapInternal(MEM_alloc(getTileMapAllocSize(tilemap) + sizeof(TileMap)));
+    return allocateTileMapInternal(allocate(getTileMapAllocSize(tilemap) + sizeof(TileMap)));
 }
 
 TileMap *allocateTileMapEx(u16 width, u16 heigth)
 {
     // allocate
-    void *adr = MEM_alloc((width * heigth * 2) + sizeof(TileMap));
+    const TileMap size = { .w = width, .h = heigth };
+    void *adr = allocate(getTileMapAllocSize(&size) + sizeof(TileMap));
     TileMap *result = (TileMap*) adr;
 
     if (result != NULL)
@@ -965,10 +976,10 @@ Image *allocateImage(const Image *image)
     TileMap *tilemap = image->tilemap;
 
     // get allocation size
-    u16 sizeTileset = getTileSetAllocSize(tileset) + sizeof(TileSet);
-    u16 sizeMap = getTileMapAllocSize(tilemap) + sizeof(TileMap);
+    const u32 sizeTileset = getTileSetAllocSize(tileset) + sizeof(TileSet);
+    const u32 sizeMap = getTileMapAllocSize(tilemap) + sizeof(TileMap);
 
-    const void *adr = MEM_alloc(sizeTileset + sizeMap + sizeof(Image));
+    const void *adr = allocate(sizeTileset + sizeMap + sizeof(Image));
 
     // cast
     Image *result = (Image*) adr;
@@ -989,19 +1000,19 @@ Map *allocateMap(const MapDefinition *mapDef)
     u16 baseSize = sizeof(Map);
     u16 compression = mapDef->compression;
 
-    u16 metaTilesSize;
-    u16 blocksSize;
-    u16 blockIndexesSize;
+    u32 metaTilesSize;
+    u32 blocksSize;
+    u32 blockIndexesSize;
 
     // metaTiles compression
-    if (((compression >> 0) & 0xF) != COMPRESSION_NONE) metaTilesSize = mapDef->numMetaTile * 4 * 2;
+    if (((compression >> 0) & 0xF) != COMPRESSION_NONE) metaTilesSize = mulu(mapDef->numMetaTile, 4 * 2);
     // use direct reference
     else metaTilesSize = 0;
 
     // blocks data compression
     if (((compression >> 4) & 0xF) != COMPRESSION_NONE)
     {
-        blocksSize = mapDef->numBlock * 8 * 8;
+        blocksSize = mulu(mapDef->numBlock, 8 * 8);
         if (mapDef->numMetaTile > 256) blocksSize *= 2;
     }
     // use direct reference
@@ -1010,13 +1021,13 @@ Map *allocateMap(const MapDefinition *mapDef)
     // blocks indexes data compression
     if (((compression >> 8) & 0xF) != COMPRESSION_NONE)
     {
-        blockIndexesSize = mapDef->w * mapDef->hp;
+        blockIndexesSize = mulu(mapDef->w, mapDef->hp);
         if (mapDef->numBlock > 256) blockIndexesSize *= 2;
     }
     // use direct reference
     else blockIndexesSize = 0;
 
-    const void *adr = MEM_alloc(baseSize + metaTilesSize + blocksSize + blockIndexesSize);
+    const void *adr = allocate(baseSize + metaTilesSize + blocksSize + blockIndexesSize);
 
     // cast
     Map *result = (Map*) adr;
