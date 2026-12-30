@@ -100,10 +100,39 @@ static void testNarrowPlane(void)
     MAP_release(map);
 }
 
+static void testFullBuffer(void)
+{
+    begin(200);
+    VDP_setPlaneSize(64, 32, TRUE);
+    VDP_clearPlane(BG_A, TRUE);
+
+    Map* map = MAP_create(&level, BG_A, 0);
+
+    scrollCheck(map, 0, 0);
+
+    const u16 words = DMA_getBufferSize() / 2;
+    u16 before[32];
+    bool same = TRUE;
+
+    /* one metatile to the right draws the metatile column 21 */
+    for (u16 y = 0; y < 32; y++)
+        before[y] = planeTile(42, y);
+    check(DMA_allocateTemp(words) != NULL);
+    MAP_scrollTo(map, 16, 0);
+    DMA_releaseTemp(words);
+    SYS_doVBlankProcess();
+    for (u16 y = 0; y < 32; y++)
+        if (planeTile(42, y) != before[y])
+            same = FALSE;
+    check(same);
+    MAP_release(map);
+}
+
 int main(bool hardReset)
 {
     buildLevel();
     testNarrowPlane();
+    testFullBuffer();
     fixtureDone = 1;
 
     VDP_setPlaneSize(64, 32, TRUE);

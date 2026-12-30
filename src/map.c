@@ -399,13 +399,13 @@ static void setMapColumn(Map *map, u16 column, u16 x, u16 y)
     // allocate temp buffer for tilemap
     u16* buf = DMA_allocateTemp(ph * 2);
 
-#if (LIB_LOG_LEVEL >= LOG_LEVEL_ERROR)
     if (!buf)
     {
+#if (LIB_LOG_LEVEL >= LOG_LEVEL_ERROR)
         KLog("MAP - setMapColumn(..) failed: DMA temporary buffer is full");
+#endif
         return;
     }
-#endif
 
     // VRAM destination address
     const u16 vramAddr = ((map->plane == BG_A)?VDP_BG_A:VDP_BG_B) + (column * 4);
@@ -458,13 +458,13 @@ static void setMapRow(Map *map, u16 row, u16 x, u16 y)
     // allocate temp buffer for tilemap
     u16* buf = DMA_allocateTemp(pw * 2);
 
-#if (LIB_LOG_LEVEL >= LOG_LEVEL_ERROR)
     if (!buf)
     {
+#if (LIB_LOG_LEVEL >= LOG_LEVEL_ERROR)
         KLog("MAP - setMapRow(..) failed: DMA temporary buffer is full");
+#endif
         return;
     }
-#endif
 
     // VRAM destination address
     const u16 vramAddr = ((map->plane == BG_A)?VDP_BG_A:VDP_BG_B) + (row << map->planeWidthSftAdj);
