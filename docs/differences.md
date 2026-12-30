@@ -185,3 +185,32 @@ were found by building an existing game.
   Delete the generated `src/boot/` directory, after copying any changes made to
   `rom_head.c` into `src/rom_header.c`. Otherwise the old `sega.s` is assembled
   and the build fails on `out/rom_head.bin`.
+
+## DMA, VDP and VRAM fixes
+
+All of them are also upstream. Found by the code review, stage 2.
+
+- A transfer of 0 words did 0x10000 words and overwrote the whole VRAM.
+  `VDP_drawTextEx` with an empty string and `DMA_QUEUE` was enough. `DMA_doDma`,
+  `DMA_queueDma` and the functions built on them now transfer nothing.
+- With `DMA_setIgnoreOverCapacity(TRUE)`, a transfer which alone was over the
+  capacity returned FALSE and was done anyway. It is now left out. A game which
+  queues one transfer larger than the capacity no longer sees it in VRAM.
+- `VDP_setTileMapData{Row,Column}[Ex]` with `DMA` and a full temporary buffer
+  wrote wrong cells and gave back space which was still in use. The CPU now does
+  the copy. With `DMA_QUEUE` the check of the buffer is also built in release.
+- A fade of more than 128 frames could end on colors other than its destination,
+  and one of more than 1792 frames did not change them. The last step now writes
+  the destination colors. The steps before it are unchanged. A game which uses
+  fades needs 128 more bytes of RAM.
+- `VDP_allocateSprites(0)` and `VDP_releaseSprites(index, 0)` corrupted memory.
+- `VDP_refreshHighestAllocatedSpriteIndex` could return an index lower than an
+  allocated sprite.
+- `VRAM_getLargestFreeBlock` did not add free blocks next to each other, so
+  `VRAM_alloc` could succeed with a larger size.
+
+Size: these fixes add 64 to 76 bytes to every fixture, most of it in
+`DMA_queueDmaFast`, and no static RAM to a game without fades.
+
+Tests: the `video` emulator case. It also passed on a MiSTer
+(MegaDrive_20260603 core), not on a console.

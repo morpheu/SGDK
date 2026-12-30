@@ -387,7 +387,7 @@ void* DMA_allocateAndQueueDma(u8 location, u16 to, u16 len, u16 step);
  *  \param to
  *      VRAM/CRAM/VSRAM destination address.
  *  \param len
- *      Number of word to transfer.
+ *      Number of word to transfer (0 transfers nothing).
  *  \param step
  *      destination (VRAM/VSRAM/CRAM) address increment step after each write (0 to 255).<br>
  *      By default you should set it to 2 for normal copy operation but you can use different value
@@ -414,7 +414,7 @@ bool DMA_copyAndQueueDma(u8 location, void* from, u16 to, u16 len, u16 step);
  *  \param to
  *      VRAM/CRAM/VSRAM destination address.
  *  \param len
- *      Number of word to transfer.
+ *      Number of word to transfer (0 transfers nothing).
  *  \param step
  *      destination (VRAM/VSRAM/CRAM) address increment step after each write (0 to 255).<br>
  *      By default you should set it to 2 for normal copy operation but you can use different value
@@ -446,7 +446,7 @@ bool DMA_queueDmaFast(u8 location, void* from, u16 to, u16 len, u16 step);
  *  \param to
  *      VRAM/CRAM/VSRAM destination address.
  *  \param len
- *      Number of word to transfer.
+ *      Number of word to transfer (0 transfers nothing).
  *  \param step
  *      destination (VRAM/VSRAM/CRAM) address increment step after each write (-1 to keep current step).<br>
  *      By default you should set it to 2 for normal copy operation but you can use different value
@@ -476,7 +476,7 @@ void DMA_doDmaFast(u8 location, void* from, u16 to, u16 len, s16 step);
  *  \param to
  *      VRAM/CRAM/VSRAM destination address.
  *  \param len
- *      Number of word to transfer.
+ *      Number of word to transfer (0 transfers nothing).
  *  \param step
  *      destination (VRAM/VSRAM/CRAM) address increment step after each write (-1 to keep current step).<br>
  *      By default you should set it to 2 for normal copy operation but you can use different value
@@ -492,7 +492,7 @@ void DMA_doCPUCopy(u8 location, void* from, u16 to, u16 len, s16 step);
  *  \param from
  *      Source buffer.
  *  \param len
- *      Number of word to transfer.
+ *      Number of word to transfer (0 transfers nothing).
  *  \param step
  *      destination (VRAM/VSRAM/CRAM) address increment step after each write (-1 to keep current step).<br>
  *      By default you should set it to 2 for normal copy operation but you can use different value
@@ -508,7 +508,10 @@ void DMA_doCPUCopyDirect(u32 cmd, void* from, u16 len, s16 step);
  *      VRAM destination address.
  *  \param len
  *      Number of byte to fill (minimum is 2 for even addr destination and 3 for odd addr destination).<br>
- *      A value of 0 mean 0x10000.
+ *      A value of 0 mean 0x10000.<br>
+ *      Exactly these bytes are filled only when <i>to</i> and <i>len</i> are even: this is how the VDP
+ *      fill works. With an odd length the last byte lands one address further and, with an odd
+ *      destination, the byte before it is written too.
  *  \param value
  *      Fill value (byte).
  *  \param step

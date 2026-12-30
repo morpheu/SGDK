@@ -110,3 +110,21 @@ The following come from reading the code and were not reproduced:
 - `qsort_*(data, 0, size - 1)` with a size of 0 sorts 65536 elements.
 - The `KLog` functions and `kprintf` overflow their 256 byte buffer with long
   texts.
+
+## DMA and VDP: observed in the stage 2 review, not changed
+
+The following come from reading the code and were not reproduced:
+
+- `VDP_setPlaneSize(32, 32, TRUE)` asks for the window at `0xC800`, which in the
+  320 pixel mode is rounded to `0xC000`, the address of plane B. Moving it
+  changes the VRAM layout of games, so it needs a decision.
+- The size of the DMA queue is counted in 16 bits: above 64 KB in one frame the
+  capacity limit is not seen.
+- `DMA_setMaxQueueSize` and `DMA_initEx` do not check the allocation of the queue.
+- `VDP_fillTileMapRect` and `VDP_fillTileMapRectInc` do not wrap or clip a
+  rectangle which leaves the plane.
+- A fade of more than 1792 frames keeps the source colors until its last step.
+
+Observed in the emulator: `DMA_doVRamFill` with an odd destination or length does
+not fill exactly the bytes asked. This is the VDP, and the documentation now says
+so.

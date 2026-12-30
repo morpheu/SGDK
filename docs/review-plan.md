@@ -117,3 +117,24 @@ which the compression cases cover and which were not reviewed line by line.
 | `strnlen` reads past `maxlen` | low | fixed |
 | `F16_atan`, `F16_atan2` are off by up to 6.4 degrees | medium | recorded in [findings.md](findings.md) |
 | Other limits of numbers near the ends of their types | low | recorded in [findings.md](findings.md) |
+
+### Stage 2: DMA, VDP, palettes and VRAM
+
+Read `dma`, `vdp`, `vdp_bg`, `vdp_spr`, `vdp_tile`, `pal` and `vram`, C and
+assembly. Not read: `tab_cnv`, and the VInt code which calls these functions.
+
+| Finding | Severity | Result |
+| --- | --- | --- |
+| A DMA of 0 words transfers 0x10000 words | high | fixed |
+| `VDP_allocateSprites(0)` corrupts memory | medium | fixed |
+| With ignore over capacity, a first transfer over the limit is done anyway | medium | fixed |
+| Tilemap DMA without temporary buffer space writes wrong cells | medium | fixed |
+| Fades of more than 128 frames can miss the destination colors | medium | fixed |
+| `VDP_refreshHighestAllocatedSpriteIndex` returns a wrong index | medium | fixed |
+| `VRAM_getLargestFreeBlock` does not add adjacent free blocks | low | fixed |
+| `DMA_doVRamFill` is not exact for an odd destination or length | low | documented |
+| Window address of 32x32 planes, limits of the queue and of rectangles | low | recorded in [findings.md](findings.md) |
+
+The 21 cases of `test-mister`, `video` among them, passed on a MiSTer
+(MegaDrive_20260603 core). Nothing was tested on a console, and no VBlank timing
+of the changed paths was measured on hardware.
