@@ -355,8 +355,9 @@ inline u8 BMP_getPixelFast(u16 x, u16 y)
     const u16 off = (y * BMP_PITCH) + (x >> 1);
     u8* dst = bmp_buffer_write + off;
 
-    if (x & 1) return *dst >> 4;
-    else  return *dst & 0x0F;
+    // the left pixel of a byte is in the high nibble
+    if (x & 1) return *dst & 0x0F;
+    else return *dst >> 4;
 }
 
 // inlining allow C functions to perform better than assembly methods
