@@ -110,6 +110,9 @@ DEBUG_9     EQU     PARAMS+$88      ; debug
 DEBUG_A     EQU     PARAMS+$89      ; debug
 DEBUG_B     EQU     PARAMS+$8A      ; debug
 
+XGM_BASE    EQU     PARAMS+$8C      ; address of the playing music (bit 0 --> bit 23), XGM_ARG_A
+                                    ; already holds the next one when a play is pending
+
 ELAPSED     EQU     PARAMS+$90      ; elapsed frame since beginning of music (in frames), encoded on 24 bit
 
 JUMP_TABLE  EQU     $1600           ; XGM command jump table (size = $100)
@@ -2427,12 +2430,12 @@ com_loop                                ; 7E                        ' 80
             LD      H, A                ; HL = loop addr b15-b0     ' 4     |
             INC     E                   ; next param                ' 4     |
 
-            LD      BC, (XGM_ARG_A+0)   ; BC = XGM base addr (ML)   ' 20    |
+            LD      BC, (XGM_BASE+0)    ; BC = XGM base addr (ML)   ' 20    |
             ADD     HL, BC              ; HL = XGM base addr + loop ' 11    | 47 (197)
             LD      (XGM_ADDR+0), HL    ; set new XGM addr (ML)     ' 16    |
 
             LD      A, (DE)             ; A = loop addr b23-b16     ' 7     |
-            LD      HL, XGM_ARG_A+2     ; HL point XGM base adr H   ' 10    |
+            LD      HL, XGM_BASE+2      ; HL point XGM base adr H   ' 10    |
             ADC     (HL)                ; A = XGM base addr + loop  ' 7     | 41 (238)
             INC     E                   ; next param                ' 4     |
             LD      (XGM_ADDR+2), A     ; set new XGM addr (H)      ' 13    |
@@ -2513,8 +2516,10 @@ external_com                            ;                           ' 149
 
             LD      HL, (XGM_ARG_A)     ; set new XGM address       ' 16    |
             LD      (XGM_ADDR), HL      ;                           ' 16    | 58 (277)
+            LD      (XGM_BASE), HL      ; the loop refers to it     ' 16    |
             LD      A, (XGM_ARG_A+2)    ;                           ' 13    |
             LD      (XGM_ADDR+2),A      ;                           ' 13    |
+            LD      (XGM_BASE+2),A      ;                           ' 13    |
 
             LD      A, (LOOP_ARG)       ; set remaining loop        ' 13    |
             LD      (REM_LOOP),A        ;                           ' 13    | 26 (303)
@@ -2525,8 +2530,8 @@ external_com                            ;                           ' 149
             LD      (ELAPSED+2), A      ;                           ' 13    |
 
             LD      HL, COMMAND         ; restore HL                ' 10    |
-            JP      external_com_pcm    ; do PCM commands           ' 10    | 20 (254+112)
-                                        ; +112 cycles here, ignore
+            JP      external_com_pcm    ; do PCM commands           ' 10    | 20 (254+141)
+                                        ; +141 cycles here, ignore
 
 .chk_xgm_resume
             BIT     XGM_RESUME_SFT, (HL)    ; play XGM command ?    ' 12    |

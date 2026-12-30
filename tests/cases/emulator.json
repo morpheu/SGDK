@@ -325,6 +325,13 @@
       "memory": {"last": {"fixtureDone": 1, "fixtureChecks": 18, "fixtureFailures": 0, "fixtureFirstFailure": 0, "fixtureCase": 0}}
     }
   },
+  "xgmstop": {
+    "fixture": "xgmstop",
+    "checkpoints": [2100, 2160],
+    "expect": { "counter_advance": 60,
+      "memory": { "last": {"fixtureDone": 1, "fixtureChecks": 25, "fixtureFailures": 0,
+                           "fixtureFirstFailure": 0} } }
+  },
   "system": {
     "fixture": "system",
     "checkpoints": [300, 360],
