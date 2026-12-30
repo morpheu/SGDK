@@ -72,8 +72,18 @@ The sizes of the code and data symbols are 2000 bytes smaller with the fork. The
 packaged ROM grows from 4063232 to 4194304 bytes. Any change of a few hundred
 bytes, in the game or in the SDK, can move this boundary either way.
 
-**Lost frames are slightly more.** 0.47% against 0.44% and 0.43%. Most stages
-differ by a few frames in both directions. Stage 2 is the largest: 22 to 32 and
-34 to 40 frames against upstream, and 89 fewer enemy script steps in one run.
-The cause was not looked into: once a frame is lost the runs diverge, so state
-and screenshots differ too.
+**The difference in lost frames is noise.** The totals are 0.47% against 0.44%
+and 0.43%, and stage 2 looked worse: 22 to 32 and 34 to 40 frames against
+upstream. Followed up the same day on stage 2:
+
+- While both runs have the same state (to about frame 980, and 1700 with the
+  visual options), the average cost of each function differs by at most 0.02 line
+  per frame between upstream and the fork. The fork is not slower there.
+- One frame of difference in the work then changes the rest of the run.
+- Over 12 runs with different ship movements, the same on both builds, fork minus
+  upstream was -1.9 lost frames (standard deviation 5.1) without the visual
+  options and -0.2 (10.9) with them, on counts of 20 to 66.
+
+A difference of this size in one scripted run of the game says nothing about the
+SDK. Delaying only the automatic fire by a few frames mostly gives the same run
+again, so it does not show this spread.

@@ -154,6 +154,10 @@ It needs a local checkout of the private game with its generated data
 - Everything, including `report.json`, stays in `~/.cache/sgdk-manbow`
   (`--out` of `tests/runner/manbow.py`), never in either repository. The
   directory must be visible to the Docker VM.
+- Lost frame counts of one run vary a lot with the path the game takes, which
+  any change of timing alters. See
+  [findings.md](findings.md#mega-space-manbow-comparison-of-2026-12-30) before
+  reading a difference of a few frames as a regression.
 - The numbers come from Genesis Plus GX, not from hardware.
 
 ## Samples
