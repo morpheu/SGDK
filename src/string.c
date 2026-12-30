@@ -54,7 +54,7 @@ u16 strnlen(const char *str, u16 maxlen)
     const char *src = str;
     u16 i = maxlen;
 
-    while(*src++ && i) i--;
+    while(i && *src++) i--;
 
     return maxlen - i;
 }
