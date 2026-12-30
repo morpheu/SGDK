@@ -190,3 +190,20 @@ The following come from reading the code and were not reproduced:
 - A map whose size is not a power of 2 reads past `blockRowOffsets` when scrolled
   to its bottom edge.
 - A column or row which `MAP_scrollTo` could not prepare is not drawn later.
+
+## Bitmap mode: observed in the stage 7 review, not changed
+
+The following come from reading the code and were not reproduced:
+
+- `BMP_flip(TRUE)` tests for a running flip and then marks one as pending without
+  masking interrupts. If the flip ends between the two, the pending mark stays
+  and the next `BMP_flip` waits for ever.
+- `BMP_drawBitmapScaled` does not clip: an image which does not fit in the bitmap
+  is written after the buffer.
+- `BMP_drawBitmapScaled` maps a FAR image by the size on screen, not the size of
+  the image, so a large image can be read wrong with bank switching.
+- `BMP_init` does not report a failed allocation, and calling it again without
+  `BMP_end` loses the two buffers.
+- The blit in the H interrupt moves the VDP address while the main code may be
+  writing to the VDP, `BMP_drawText` for instance.
+- `BMP_drawPolygon` with 1 or 2 points reads past them.

@@ -283,3 +283,15 @@ All of them are also upstream. Found by the code review, stage 6.
   0 to the plane.
 - Tests: the `spriteapi` and `mapapi` emulator cases.
 - Size: 36 bytes more in the `sprite` fixture, all in `SPR_update`.
+
+## Bitmap mode fixes
+
+All of them are also upstream. Found by the code review, stage 7.
+
+- `BMP_getPixel` and `BMP_getPixelFast` returned the colour of the other pixel of
+  the byte. A project which compensates for it must remove the compensation.
+- `BMP_setPixels`, `BMP_setPixels_V2D` and their fast variants processed 65536
+  entries when `num` was 0.
+- `BMP_drawBitmapScaled` and `BMP_scale` divided by zero for a destination narrower
+  than 2 pixels or with no height.
+- Tests: the `bmpapi` emulator case.

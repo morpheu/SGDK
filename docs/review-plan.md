@@ -212,3 +212,18 @@ Read `sprite_eng.c`, `sprite_eng.h`, `map.c` and `map.h`. Not read:
 
 The `sprites` and `large scroll` scenes of the benchmark did not change. The
 frame time under load was not measured apart from them.
+
+### Stage 7: bitmap mode
+
+Read `bmp.c`, `bmp.h` and the pixel, line and culling routines of `bmp_a.s`. The
+unrolled fill code of `BMP_drawPolygon` was not read line by line: it is checked by
+drawing 120 polygons and testing their outline and inside.
+
+| Finding | Severity | Result |
+| --- | --- | --- |
+| `BMP_setPixels*` with 0 entries writes 65536 times, anywhere for the fast ones | high | fixed |
+| `BMP_getPixel` returns the neighbour pixel | medium | fixed |
+| Scaling to a size of 0 ends in a division by zero | low | fixed |
+| `BMP_clipLine` may not end for some lines | none | rejected: none of 2 million simulated lines |
+| `BMP_drawLine`, `BMP_drawPolygon` | none | no difference found |
+| Flip race, scaled images out of the screen, allocation, blit in the interrupt | low | recorded in [findings.md](findings.md) |
