@@ -417,7 +417,8 @@ FORCE_INLINE fix16 F16_sin(fix16 angle)
 
 FORCE_INLINE fix16 F16_cos(fix16 angle)
 {
-    return F16_sin(angle + FIX16(90));
+    // normalize first: angle + 90 does not fit in a fix16 for large angles
+    return F16_sin(F16_normalizeAngle(angle) + FIX16(90));
 }
 
 FORCE_INLINE fix16 F16_tan(fix16 angle)
@@ -626,7 +627,8 @@ FORCE_INLINE fix32 F32_sin(fix16 angle)
 
 FORCE_INLINE fix32 F32_cos(fix16 angle)
 {
-    return F32_sin(angle + FIX16(90));
+    // normalize first: angle + 90 does not fit in a fix16 for large angles
+    return F32_sin(F16_normalizeAngle(angle) + FIX16(90));
 }
 
 
