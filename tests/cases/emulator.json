@@ -235,6 +235,12 @@
     "expect": { "counter_advance": 60,
       "memory": { "last": { "fixtureDone": 1, "fixtureChecks": 6928, "fixtureFailures": 0, "fixtureFirstFailure": 0 } } }
   },
+  "resources": {
+    "fixture": "resources",
+    "checkpoints": [300, 360],
+    "expect": { "counter_advance": 60,
+      "memory": { "last": { "fixtureDone": 1, "fixtureChecks": 41, "fixtureFailures": 0, "fixtureFirstFailure": 0 } } }
+  },
   "text": {
     "fixture": "text",
     "checkpoints": [120, 180],

@@ -17,6 +17,8 @@ Observed at revision `325abeb7`, in Genesis Plus GX.
   and wraps to the start.
 - Workaround: pass `loadpal` as `FALSE` and load 16 colours with
   `PAL_setPalette`.
+- `PALETTE` resources made from a 16-colour PNG also have 64 entries (observed
+  with the `resources` fixture).
 - Not checked: other PNG files, upstream issues and real hardware.
 
 ## Test builds use a flag that games do not get
