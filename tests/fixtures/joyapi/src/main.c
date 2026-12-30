@@ -118,6 +118,11 @@ static void support(void)
     phaser();
     JOY_setSupport(PORT_1, JOY_SUPPORT_6BTN);
     padAgain();
+
+    begin(4000);
+    phaser();
+    JOY_reset();
+    padAgain();
 }
 
 int main(bool hardReset)

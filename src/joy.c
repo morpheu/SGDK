@@ -40,6 +40,8 @@ static u8 portType[2];
 // their readers through these pointers lets the linker drop them otherwise.
 static void (*lightgunReader)(u16 port);
 static u16 (*trackballReader)(u16 port);
+// JOY_setSupport() when a light gun was used, for JOY_reset() to turn it off
+static void (*lightgunSupport)(u16 port, u16 support);
 
 #if JOY_ENABLE_MULTITAP || JOY_ENABLE_MOUSE
 static u8 retry;
@@ -81,6 +83,13 @@ NO_INLINE void JOY_reset()
     u8 id;
     u16 i;
     Z80_STATE_DECL
+
+    /* turn a light gun off, else the HV counter latch and the external interrupt stay on */
+    if (lightgunSupport)
+    {
+        lightgunSupport(PORT_1, JOY_SUPPORT_OFF);
+        lightgunSupport(PORT_2, JOY_SUPPORT_OFF);
+    }
 
     gport = 0xFFFF;
 
@@ -368,6 +377,7 @@ NO_INLINE void JOY_setSupport(u16 port, u16 support)
         case JOY_SUPPORT_PHASER:
 #if JOY_ENABLE_LIGHTGUN
             lightgunReader = readLightgun;
+            lightgunSupport = JOY_setSupport;
             break;
 #else
             return;
