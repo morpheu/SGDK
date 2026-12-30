@@ -160,3 +160,17 @@ The following come from reading the code and were not reproduced:
 - `JOY_setSupport(port, JOY_SUPPORT_OFF)` keeps the last buttons of the pad.
 - Only one port can use a light gun at a time.
 - `JOY_waitPress` with a controller number over 7 reads past the state array.
+
+## Sound, 68000 side: observed in the stage 5 review, not changed
+
+The following come from reading the code and were not reproduced:
+
+- `XGM2_play`, `XGM2_playTrack` and `XGM2_stop` do not cancel a running fade: a
+  new song started during `XGM2_fadeOutAndStop` is faded and then stopped.
+- `XGM2_fadeOut`, `XGM2_fadeTo` and the other fades start from the volume set by
+  `XGM2_setFMVolume`, not from the one a previous fade reached.
+- The PCM, DPCM2 and PCM4 functions change the command byte of the driver without
+  masking interrupts.
+- `XGM_stopPlay`, `XGM_loadDriver` and the other XGM functions release a bus held
+  by the caller on the call which loads the driver.
+- `XGM_getCPULoad` can return a negative load, which spoils its upper half.

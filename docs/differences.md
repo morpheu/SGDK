@@ -248,3 +248,16 @@ Also upstream. Found by the code review, stage 4.
 - Size: 100 bytes less in every fixture.
 - Tests: the `joyapi` emulator case, with a Phaser. The Menacer and Justifier
   paths share the code but are not tested. Not verified on hardware.
+
+## Sound fixes, 68000 side
+
+All of them are also upstream. Found by the code review, stage 5.
+
+- `XGM2_isProcessingFade` always returned TRUE.
+- XGM2 fades over 511 frames overflowed. A fade with an odd number of frames
+  could end at the loudest level. The volumes are now computed in 32 bits and the
+  target is set on the last frame.
+- The PCM, DPCM2 and PCM4 functions released the Z80 bus although the caller held
+  it. They leave it as it was, except on the call which loads the driver.
+- `PSG_setFrequency` under 110 Hz wrapped to a high tone. It gives the lowest one.
+- Tests: the `soundapi` and `psgtone` emulator cases.

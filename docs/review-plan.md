@@ -173,3 +173,22 @@ run in the emulator.
 
 The cases of `test-mister`, which have no controller input, passed on a MiSTer
 (MegaDrive_20260603 core).
+
+### Stage 5: sound, 68000 side
+
+Read `z80_ctrl`, `ym2612`, `psg` and `src/snd/*.c`. Not read: the volume tables,
+and the drivers, which are stage 8.
+
+| Finding | Severity | Result |
+| --- | --- | --- |
+| XGM2 fades end at full volume or overflow | medium | fixed |
+| `XGM2_isProcessingFade` always returns TRUE | medium | fixed |
+| PCM driver functions release a bus held by the caller | low | fixed |
+| `PSG_setFrequency` wraps under 110 Hz | low | fixed |
+| `Z80_getVIntCallback` does not return NULL as documented | low | documentation fixed |
+| Fades and new songs, races, XGM load | low | recorded in [findings.md](findings.md) |
+
+The `XGM_stopPlay` problem of [findings.md](findings.md) is left to stage 8.
+
+The cases of `test-mister`, `soundapi` among them, passed on a MiSTer
+(MegaDrive_20260603 core). The PSG tone was only measured in the emulator.

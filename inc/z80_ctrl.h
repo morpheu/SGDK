@@ -325,7 +325,8 @@ bool Z80_isDriverReady(void);
  *  \brief
  *      Get the Z80 task 'Vertical interrupt' callback method.
  *
- *  \return the pointer of the method called on Vertical interrupt period or NULL if no method are set
+ *  \return the pointer of the method called on Vertical interrupt period.<br>
+ *      Without a method set, this is an internal empty function and not NULL.
  *
  * \see Z80_setVIntCallback(VoidCallback *CB);
  */
