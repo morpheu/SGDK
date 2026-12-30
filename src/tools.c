@@ -1196,11 +1196,22 @@ u32 unpack(u16 compression, u8 *src, u8 *dest)
                                                         \
     void qsort_##type(type *data, u16 p, u16 r)         \
     {                                                   \
-        if (p < r)                                      \
+        /* recurse on the smaller part only, so the */  \
+        /* stack depth stays small for any data */      \
+        while (p < r)                                   \
         {                                               \
             u16 q = partition_##type(data, p, r);       \
-            qsort_##type(data, p, q);                   \
-            qsort_##type(data, q + 1, r);               \
+                                                        \
+            if ((q - p) < (r - q))                      \
+            {                                           \
+                qsort_##type(data, p, q);               \
+                p = q + 1;                              \
+            }                                           \
+            else                                        \
+            {                                           \
+                qsort_##type(data, q + 1, r);           \
+                r = q;                                  \
+            }                                           \
         }                                               \
     }
 
