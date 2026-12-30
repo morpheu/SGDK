@@ -27,18 +27,32 @@ static u16 randbase = 0xC427;
 bool randomSeedSet = FALSE;
 
 
+static u16 nextRandom(u16 value)
+{
+    value ^= (value >> 5);
+    value ^= (value << 9);
+    value ^= (value >> 7);
+    return value;
+}
+
 void setRandomSeed(u16 seed)
 {
     // xor it with a random value to avoid 0 value
     randbase = seed ^ 0xD94B;
+
+    // 0 never changes and 7 other values only give each other: use the default seed
+    u16 value = randbase;
+    for (u16 i = 0; i < 7; i++)
+        value = nextRandom(value);
+    if (value == randbase)
+        randbase = 0xC427;
+
     randomSeedSet = TRUE;
 }
 
 u16 random()
 {
-    randbase ^= (randbase >> 5);
-    randbase ^= (randbase << 9);
-    randbase ^= (randbase >> 7);
+    randbase = nextRandom(randbase);
 
     return randbase;
 }
