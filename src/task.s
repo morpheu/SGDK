@@ -82,6 +82,8 @@ func TSK_superPost
         trap  #0
 
 no_task:
+        /* TSK_superPend() returns FALSE without a user task */
+        moveq   #0, %d0
         rts
 
 /**

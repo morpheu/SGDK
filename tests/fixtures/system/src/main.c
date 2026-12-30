@@ -69,12 +69,27 @@ static void userTask(void)
     }
 }
 
+/* TSK_superPend() with a register which is not 0 before the call */
+static u16 pendWithValue(void)
+{
+    u16 result;
+
+    asm volatile ("move.l #5,-(%%sp)\n\t"
+                  "moveq #1,%%d0\n\t"
+                  "jsr TSK_superPend\n\t"
+                  "addq.l #4,%%sp\n\t"
+                  "move.w %%d0,%0"
+                  : "=d" (result) : : "d0", "d1", "a0", "a1", "memory", "cc");
+    return result;
+}
+
 static void tasks(void)
 {
     u32 start;
     bool timeout;
 
     begin(1000);
+    check(!pendWithValue());
 
     TSK_userSet(userTask);
     SYS_doVBlankProcess();
