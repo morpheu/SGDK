@@ -1,0 +1,75 @@
+# Code review plan
+
+Review the SDK one subsystem at a time, looking for defects and for structural
+problems. The code is old and had no tests before this fork, so a finding
+counts only when something shows it.
+
+## What each stage looks for
+
+- **Defects:** wrong results, limits and overflows, types of the wrong width or
+  sign, state shared with interrupts, Z80 bus and DMA rules, documentation in
+  `inc/` that does not match the code.
+- **Structure:** duplicated code, global state that ties modules together, code
+  linked into ROMs that do not use it, blocking waits, work repeated every frame,
+  functions too large to test.
+
+- **Speed:** costly code on a frame path or in a loop over much data.
+
+## Rewriting C in assembly
+
+Assembly is the last step, for a routine that a measurement shows to matter:
+
+1. Measure the cost in scanlines, in a fixture, the benchmark or a game.
+2. Read what the compiler generates. Better C often gets most of the gain: 16-bit
+   types and multiplies, no hidden library calls, a different loop or data layout.
+3. Then compare the assembly version with that, on the same inputs.
+4. Keep it only with a test against the C behaviour and a gain that justifies the
+   maintenance.
+
+With LTO the compiler inlines C functions and drops unused paths. An assembly
+routine is opaque to it, so a short function can become slower and larger.
+
+## How a stage runs
+
+1. Add the missing tests first, so the current behaviour is recorded.
+2. Read the whole subsystem and list the findings, each with severity, evidence
+   and compatibility impact.
+3. Reproduce each defect with a test that fails. What cannot be reproduced goes
+   to [findings.md](findings.md).
+4. Fix one defect per commit. Run the regression, `compare` for sizes and the
+   benchmark when the code is on a frame path.
+5. Propose structural changes before making them. A change of public behaviour
+   needs the maintainer's approval.
+6. Record fixes in [differences.md](differences.md) and say which of them also
+   apply upstream.
+
+A stage is done when every file in it was read and every finding is fixed,
+recorded or rejected with a reason.
+
+## Stages
+
+Lines include comments. Generated tables (`tab_*.c`) are left out.
+
+| Stage | Subsystem | Main sources | Lines, about | Tests today | What limits verification |
+| --- | --- | --- | --- | --- | --- |
+| 0 | The fork's own changes | diff against upstream in `src/`, `inc/` | 300 | regression | nothing special |
+| 1 | Base routines | `memory`, `string`, `maths`, `maths3D`, `tools`, `pool`, `object` | 6000 | `routines`, compression | 3D maths, pools and objects have little or none |
+| 2 | DMA and VDP | `dma`, `vdp*`, `pal`, `vram` | 4800 | `dma`, `dmaboundary`, `text`, `font` | VBlank timing on hardware |
+| 3 | System | `sys`, `task`, `timer`, `mapper`, `sram`, errors | 2300 | boot, exceptions | SRAM and mapper need cases; hardware differs |
+| 4 | Controllers | `joy` | 1400 | `joy-*` | port protocols, only on real devices |
+| 5 | Sound, 68000 side | `z80_ctrl`, `ym2612`, `psg`, `src/snd/*.c` | 3200 | `sound*` | stopping and timing of the drivers |
+| 6 | Sprites and maps | `sprite_eng`, `map` | 4200 | `sprite`, `map*` | frame timing under load |
+| 7 | Bitmap mode | `bmp`, `bmp_a.s` | 5000 | none | needs fixtures before anything else |
+| 8 | Z80 drivers | `src/snd/**/*.s80` | 6300 | `sound*` | assembly, bus timing, hardware |
+
+The order puts first what is cheap to test. A known problem can move a stage
+forward: `XGM_stopPlay` in [findings.md](findings.md) belongs to stages 5 and 8.
+
+Out of scope until asked: the resource tools (`tools/`, mostly Java), and
+`sprite_eng_legacy`, which is only built with `LEGACY_SPRITE_ENGINE`.
+
+## Hardware
+
+Stages 2 to 8 change code whose behaviour an emulator does not fully show.
+Changes there are reported as unverified on hardware until tested on a MiSTer or
+a console.

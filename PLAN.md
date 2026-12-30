@@ -167,6 +167,13 @@ retained by `KEEP` or by vector table references, default font and resources
 linked into the minimal ROM, `-O3` against `-Os` for library parts, and debug or
 error handling code present in release.
 
+### Phase 9: code review
+
+Review the SDK one subsystem at a time, following
+[docs/review-plan.md](docs/review-plan.md).
+
+**Exit:** every stage of that plan is done.
+
 ## Parallel track: upstream inventory
 
 Start alongside phase 1. Create `docs/upstream-inventory.md` with the snapshot
