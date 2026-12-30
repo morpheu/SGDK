@@ -300,6 +300,23 @@ static void testPolygons(void)
 static const Vect2D_u16 oneCoordinate[1] = { { 5, 5 } };
 static const Pixel onePixel[1] = { { { 7, 7 }, 0xFF } };
 
+static void testEmptyPixels(void)
+{
+    begin(400);
+    BMP_clear();
+    BMP_setPixels_V2D(oneCoordinate, 0xFF, 0);
+    check(blank());
+    BMP_clear();
+    BMP_setPixels(onePixel, 0);
+    check(blank());
+    BMP_clear();
+    BMP_setPixelsFast_V2D(oneCoordinate, 0xFF, 0);
+    check(blank());
+    BMP_clear();
+    BMP_setPixelsFast(onePixel, 0);
+    check(blank());
+}
+
 static const u8 image[4 * 8] = { 0x11, 0x11, 0x11, 0x11, 0x11, 0x11, 0x11, 0x11 };
 static const Bitmap bitmap = { COMPRESSION_NONE, 8, 8, NULL, image };
 
@@ -309,6 +326,7 @@ int main(bool hardReset)
     testPixels();
     testLines();
     testPolygons();
+    testEmptyPixels();
     BMP_end();
     fixtureDone = 1;
 

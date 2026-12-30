@@ -182,6 +182,7 @@ func BMP_setPixelsFast_V2D
     move.b  11(%sp),%d1                     // d1 = col
     move.w  14(%sp),%d0                     // d0 = num
     subq.w  #1,%d0
+    jcs     .spsfv_empty                    // num = 0
 
     movem.l %d2-%d6/%a2,-(%sp)
 
@@ -229,12 +230,16 @@ func BMP_setPixelsFast_V2D
     movem.l (%sp)+,%d2-%d6/%a2
     rts
 
+.spsfv_empty:
+    rts
+
 
 func BMP_setPixels_V2D
     move.l  4(%sp),%a0                      // a0 = crd
     move.b  11(%sp),%d1                     // d1 = col
     move.w  14(%sp),%d0                     // d0 = num
     subq.w  #1,%d0
+    jcs     .spsv_empty                    // num = 0
 
     movem.l %d2-%d6/%a2-%a4,-(%sp)
 
@@ -296,11 +301,15 @@ func BMP_setPixels_V2D
     movem.l (%sp)+,%d2-%d6/%a2-%a4
     rts
 
+.spsv_empty:
+    rts
+
 
 func BMP_setPixelsFast
     move.l  4(%sp),%a0                      // a0 = pixels
     move.w  10(%sp),%d0                     // d0 = num
     subq.w  #1,%d0
+    jcs     .spsf_empty                    // num = 0
 
     movem.l %d2-%d4/%a2,-(%sp)
 
@@ -348,11 +357,15 @@ func BMP_setPixelsFast
     movem.l (%sp)+,%d2-%d4/%a2
     rts
 
+.spsf_empty:
+    rts
+
 
 func BMP_setPixels
     move.l  4(%sp),%a0                      // a0 = pixels
     move.w  10(%sp),%d0                     // d0 = num
     subq.w  #1,%d0
+    jcs     .sps_empty                    // num = 0
 
     movem.l %d2-%d6/%a2,-(%sp)
 
@@ -413,6 +426,9 @@ func BMP_setPixels
     dbra.w  %d0,.sps_loop
 
     movem.l (%sp)+,%d2-%d6/%a2
+    rts
+
+.sps_empty:
     rts
 
 
