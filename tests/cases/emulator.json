@@ -309,6 +309,14 @@
       "memory": {"last": {"fixtureDone": 1, "fixtureChecks": 26, "fixtureFailures": 0, "fixtureFirstFailure": 0}}
     }
   },
+  "mapapi": {
+    "fixture": "mapapi",
+    "checkpoints": [300, 360],
+    "expect": {
+      "counter_advance": 60,
+      "memory": {"last": {"fixtureDone": 1, "fixtureChecks": 7, "fixtureFailures": 0, "fixtureFirstFailure": 0}}
+    }
+  },
   "system": {
     "fixture": "system",
     "checkpoints": [300, 360],

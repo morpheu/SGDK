@@ -20,6 +20,7 @@
 
 
 // forward
+static u16 getColumnAhead(Map *map);
 static void updateMap(Map *map, s16 xt, s16 yt);
 static void setMapColumn(Map *map, u16 column, u16 x, u16 y);
 static void setMapRow(Map *map, u16 row, u16 x, u16 y);
@@ -280,6 +281,12 @@ void MAP_scrollTo(Map* map, u32 x, u32 y)
 }
 
 
+// metatile columns of an update, a plane of 32 tiles has less than the screen needs
+static u16 getColumnAhead(Map* map)
+{
+    return min(COLUMN_AHEAD, map->planeWidthMaskAdj + 1);
+}
+
 // xt, yt are in *meta* tile position
 static void updateMap(Map* map, s16 xt, s16 yt)
 {
@@ -287,6 +294,7 @@ static void updateMap(Map* map, s16 xt, s16 yt)
     s16 cyt = map->lastYT;
     s16 deltaX = xt - cxt;
     s16 deltaY = yt - cyt;
+    const s16 columnAhead = getColumnAhead(map);
 
     // no update --> exit
     if ((deltaX == 0) && (deltaY == 0)) return;
@@ -312,18 +320,18 @@ static void updateMap(Map* map, s16 xt, s16 yt)
         deltaX = 0;
     }
     // clip to 21 metatiles column max (full screen update)
-    else if (deltaX > COLUMN_AHEAD)
+    else if (deltaX > columnAhead)
     {
-        cxt += deltaX - COLUMN_AHEAD;
-        deltaX = COLUMN_AHEAD;
+        cxt += deltaX - columnAhead;
+        deltaX = columnAhead;
         // as we have a full screen update, we don't need row update then
         deltaY = 0;
     }
     // clip to 21 metatiles column max (full screen update)
-    else if (deltaX < -COLUMN_AHEAD)
+    else if (deltaX < -columnAhead)
     {
-        cxt += deltaX + COLUMN_AHEAD;
-        deltaX = -COLUMN_AHEAD;
+        cxt += deltaX + columnAhead;
+        deltaX = -columnAhead;
         // as we have a full screen update, we don't need row update then
         deltaY = 0;
     }
@@ -331,7 +339,7 @@ static void updateMap(Map* map, s16 xt, s16 yt)
     if (deltaX > 0)
     {
         // update on right
-        cxt += COLUMN_AHEAD;
+        cxt += columnAhead;
 
         // need to update map column on right
         while(deltaX--)
@@ -472,7 +480,7 @@ static void setMapRow(Map *map, u16 row, u16 x, u16 y)
 #endif
 
     // 21 metatile = 42 tiles = 336 pixels (full screen width + 16 pixels)
-    u16 w = COLUMN_AHEAD;
+    u16 w = getColumnAhead(map);
     // clip X against plane size
     const u16 xAdj = x & map->planeWidthMaskAdj;
     // get plane width (metatile)
