@@ -90,6 +90,11 @@ bool VDP_loadDefaultFont(TransferMethod tm)
 
     if (tiles == NULL) return FALSE;
 
+#if (LIB_LOG_LEVEL >= LOG_LEVEL_WARNING)
+    if (tm == DMA_QUEUE)
+        kprintf("VDP_loadDefaultFont warning: unsafe use of DMA_QUEUE, use DMA_QUEUE_COPY instead.");
+#endif
+
     const u8 *src = font_default_1bpp;
     u16 *dst = (u16*) tiles;
     u16 rows = FONT_LENGTH * 8;

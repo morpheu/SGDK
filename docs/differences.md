@@ -75,6 +75,10 @@ only linked when something refers to them.
 - Boot: in the emulator, the first frame of the fixtures comes 2 frames earlier.
 - Unchanged: the characters on screen, `font_default` and `sgdk_logo` for code
   that declares them.
+- Changed: `res/libres.h` no longer declares them. A game which includes it by a
+  relative path, such as `../res/libres.h`, needs to declare them or to include
+  `liblogo.h` and `libfont.h` the same way. `res` is not on the include path of a
+  game, with or without this change.
 - Changed: editing `res/image/font_default.png` now also needs
   `python3 tests/runner/font.py`. A host test fails if they differ.
 - Limit: the default font may only use colours 0 and 15. For a coloured font,

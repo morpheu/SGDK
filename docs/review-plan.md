@@ -73,3 +73,21 @@ Out of scope until asked: the resource tools (`tools/`, mostly Java), and
 Stages 2 to 8 change code whose behaviour an emulator does not fully show.
 Changes there are reported as unverified on hardware until tested on a MiSTer or
 a console.
+
+## Results
+
+### Stage 0: the fork's own changes
+
+Read the whole diff of `src/`, `inc/`, `res/` and the build files against the
+upstream base, with the code around each change.
+
+| Finding | Severity | Result |
+| --- | --- | --- |
+| `VDP_loadDefaultFont(DMA_QUEUE)` lost the warning about the released buffer, built only with `LIB_LOG_LEVEL` at warning or above | low | fixed |
+| `res/libres.h` no longer declares `font_default` and `sgdk_logo`; it is not on a game's include path | low | recorded in [differences.md](differences.md) |
+| `JOY_reset` sets `portSupport` without `JOY_setSupport` | none | rejected: for a multitap or mouse the function only did that assignment |
+| Light gun and trackball readers called through pointers | none | rejected: every path which selects those devices goes through `JOY_setSupport`, which sets the pointer first |
+
+No defect was found in the DMA split, `getLog2`, `memcmp`, `strcmp`, `sprintf`,
+the release error screen, the controller options or `YM2612_reset`. Nothing was
+tested on hardware in this stage. The test programs in `tests/` were not reviewed.
