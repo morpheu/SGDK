@@ -4,11 +4,22 @@
 #include "pool.h"
 
 #include "memory.h"
+#include "maths.h"
 #include "tools.h"
 
 
 Pool* POOL_create(u16 size, u16 objectSize)
 {
+    // the bank and the stack are allocated with a 16 bit size
+    if ((objectSize > 0xFFFA) || (size > (0xFFFC / sizeof(void*))) ||
+        (mulu(size, ((objectSize + 1) & 0xFFFE) + 2) > 0xFFFC))
+    {
+#if (LIB_LOG_LEVEL >= LOG_LEVEL_ERROR)
+        kprintf("POOL_create(%d, %d) error: pool is larger than 64 KB", size, objectSize);
+#endif
+        return NULL;
+    }
+
     // word align object size
     const u16 adjObjectSize = (objectSize + 1) & 0xFFFE;
     // create the pool
