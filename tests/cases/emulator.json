@@ -241,6 +241,29 @@
     "expect": { "counter_advance": 60,
       "memory": { "last": { "fixtureDone": 1, "fixtureChecks": 2851, "fixtureFailures": 0, "fixtureFirstFailure": 0 } } }
   },
+  "joyapi": {
+    "fixture": "joyapi",
+    "checkpoints": [
+      300,
+      360
+    ],
+    "input": [
+      "port1=pad6",
+      "0-400:1.up",
+      "0-400:1.a"
+    ],
+    "expect": {
+      "counter_advance": 60,
+      "memory": {
+        "last": {
+          "fixtureDone": 1,
+          "fixtureChecks": 18,
+          "fixtureFailures": 0,
+          "fixtureFirstFailure": 0
+        }
+      }
+    }
+  },
   "system": {
     "fixture": "system",
     "checkpoints": [300, 360],
