@@ -666,45 +666,57 @@ hexa_conv:
             break;
 
         default:
+            // the format ends inside a specifier: don't go past its end
+            if (!*fmt)
+                --fmt;
             continue;
         }
 
-        len = strnlen(s, precision);
+        // only numbers reach this point, the precision is their minimum number of digits
+        len = strlen(s);
+        // a zero with a precision of 0 has no digits
+        if ((precision == 0) && (*s == '0'))
+            len = 0;
 
-        if (num)
+        s16 zeros = 0;
+
+        if (precision >= 0)
         {
-            *str++ = '-';
-            field_width--;
-        }
-        else if (plus_sign)
-        {
-            *str++ = '+';
-            field_width--;
-        }
-        else if (space_sign)
-        {
-            *str++ = ' ';
-            field_width--;
+            zero_pad = 0;
+            if (precision > len)
+                zeros = precision - len;
         }
 
-        if ( !left_align)
+        const char sign = num ? '-' : (plus_sign ? '+' : (space_sign ? ' ' : 0));
+        s16 padding = field_width - len - zeros;
+
+        if (sign)
+            padding--;
+
+        // zeros go after the sign, spaces before it
+        if (zero_pad && (padding > 0))
         {
-            if (zero_pad)
-            {
-                while(len < field_width--)
-                    *str++ = '0';
-            }
-            else
-            {
-                while(len < field_width--)
-                    *str++ = ' ';
-            }
+            zeros += padding;
+            padding = 0;
         }
+
+        if (!left_align)
+            while(padding > 0)
+            {
+                *str++ = ' ';
+                padding--;
+            }
+
+        if (sign)
+            *str++ = sign;
+
+        while(zeros-- > 0)
+            *str++ = '0';
 
         for (i = 0; i < len; ++i)
             *str++ = *s++;
 
-        while(len < field_width--)
+        while(padding-- > 0)
             *str++ = ' ';
     }
 
