@@ -119,6 +119,18 @@ on by default. 3 and 6 button pads are always supported.
 - Rebuild the library after changing them.
 - Tests: the `joy-off-*` emulator cases. Not verified on hardware.
 
+## Smaller `YM2612_reset`
+
+The about 200 register writes were unrolled into the function. They are now
+lists, written by one routine.
+
+- Size: the `minimal` fixture goes from 17848 to 17304 bytes (-544).
+- Unchanged: the registers, values and order written. A host test checks them.
+- Slower: a reset takes about 144 scanlines instead of 127, 1.1 ms more, in the
+  emulator. It runs at boot and when a sound driver is loaded.
+- Tests: `tests/runner/test_ym2612.py` and the `sound*` emulator cases. Not
+  verified on hardware.
+
 ## Upgrading a project from SGDK 2.11
 
 These changes come from upstream, between v2.11 and the base of this fork. They

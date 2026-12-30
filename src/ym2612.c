@@ -8,16 +8,47 @@
 #include "z80_ctrl.h"
 
 
-static void writeSlotReg(u16 port, u8 ch, u8 sl, u8 reg, u8 value)
+// register and value: global ones, then for each slot and for each channel
+static const u8 globalReset[][2] =
 {
-    YM2612_write((port * 2) + 0, reg | (sl * 4) | ch);
-    YM2612_write((port * 2) + 1, value);
-}
+    {0x22, 0x00},   // LFO off
+    {0x27, 0x00},   // timers off, channel 3 normal mode
+    {0x2B, 0x00}    // DAC off
+};
 
-static void writeChannelReg(u16 port, u8 ch, u8 reg, u8 value)
+static const u8 slotReset[][2] =
 {
-    YM2612_write((port * 2) + 0, reg | ch);
-    YM2612_write((port * 2) + 1, value);
+    {0x30, 0x00},   // DT1 - MUL
+    {0x40, 0x7F},   // TL set to max (silent)
+    {0x50, 0x00},   // RS - AR
+    {0x60, 0x00},   // AM - D1R
+    {0x70, 0x00},   // D2R
+    {0x80, 0xFF},   // D1L - RR set to max
+    {0x90, 0x00}    // SSG-EG
+};
+
+static const u8 channelReset[][2] =
+{
+    {0xA0, 0x00},   // Freq LSB
+    {0xA4, 0x00},   // Block - Freq MSB
+    {0xA8, 0x00},   // Freq LSB - CH3 spe
+    {0xAC, 0x00},   // Block - Freq MSB - CH3 spe
+    {0xB0, 0x00},   // Feedback - Algo
+    {0xB4, 0xC0}    // enable LR output
+};
+
+
+// Writes a list of registers of one channel or slot. Not inlined, so there is only
+// one copy of the writes, and called once per list to keep its cost low.
+static NO_INLINE __attribute__((noclone)) void writeRegisters(u16 port, u8 offset, const u8 (*regs)[2], u16 num)
+{
+    do
+    {
+        YM2612_write((port * 2) + 0, (*regs)[0] | offset);
+        YM2612_write((port * 2) + 1, (*regs)[1]);
+        regs++;
+    }
+    while (--num);
 }
 
 NO_INLINE void YM2612_reset()
@@ -27,60 +58,17 @@ NO_INLINE void YM2612_reset()
 
     busTaken = Z80_getAndRequestBus(TRUE);
 
-    // disable LFO
-    YM2612_write(0, 0x22);
-    YM2612_write(1, 0x00);
-
-    // disable timer & set channel 6 to normal mode
-    YM2612_write(0, 0x27);
-    YM2612_write(1, 0x00);
-
-    // disable DAC
-    YM2612_write(0, 0x2B);
-    YM2612_write(1, 0x00);
+    // disable LFO, disable timer & set channel 6 to normal mode, disable DAC
+    writeRegisters(0, 0, globalReset, sizeof(globalReset) / sizeof(globalReset[0]));
 
     for(p = 0; p < 2; p++)
-    {
         for(ch = 0; ch < 3; ch++)
-        {
             for(sl = 0; sl < 4; sl++)
-            {
-                // DT1 - MUL
-                writeSlotReg(p, ch, sl, 0x30, 0x00);
-                // TL set to max (silent)
-                writeSlotReg(p, ch, sl, 0x40, 0x7F);
-                // RS - AR
-                writeSlotReg(p, ch, sl, 0x50, 0x00);
-                // AM - D1R
-                writeSlotReg(p, ch, sl, 0x60, 0x00);
-                // D2R
-                writeSlotReg(p, ch, sl, 0x70, 0x00);
-                // D1L - RR set to max
-                writeSlotReg(p, ch, sl, 0x80, 0xFF);
-                // SSG-EG
-                writeSlotReg(p, ch, sl, 0x90, 0x00);
-            }
-        }
-    }
+                writeRegisters(p, (sl * 4) | ch, slotReset, sizeof(slotReset) / sizeof(slotReset[0]));
 
     for(p = 0; p < 2; p++)
-    {
         for(ch = 0; ch < 3; ch++)
-        {
-            // Freq LSB
-            writeChannelReg(p, ch, 0xA0, 0x00);
-            // Block - Freq MSB
-            writeChannelReg(p, ch, 0xA4, 0x00);
-            // Freq LSB - CH3 spe
-            writeChannelReg(p, ch, 0xA8, 0x00);
-            // Block - Freq MSB - CH3 spe
-            writeChannelReg(p, ch, 0xAC, 0x00);
-            // Feedback - Algo
-            writeChannelReg(p, ch, 0xB0, 0x00);
-            // enable LR output
-            writeChannelReg(p, ch, 0xB4, 0xC0);
-        }
-    }
+            writeRegisters(p, ch, channelReset, sizeof(channelReset) / sizeof(channelReset[0]));
 
     // ALL KEY OFF
     YM2612_write(0, 0x28);
