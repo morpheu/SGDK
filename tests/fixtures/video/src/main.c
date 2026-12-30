@@ -148,6 +148,17 @@ static void capacity(void)
     DMA_setIgnoreOverCapacity(TRUE);
     DMA_setMaxTransferSize(64);
 
+    /* the first transfer alone is over the capacity */
+    begin(4000);
+    paint(SCRATCH, WORDS, 0xAAAA);
+    paint(FAR_SCRATCH, 8, 0xAAAA);
+    check(!DMA_queueDma(DMA_VRAM, words, SCRATCH, 64, 2));
+    check(!DMA_queueDma(DMA_VRAM, words, FAR_SCRATCH, 8, 2));
+    DMA_flushQueue();
+    VDP_waitDMACompletion();
+    check(painted(SCRATCH, WORDS, 0xAAAA));
+    check(painted(FAR_SCRATCH, 8, 0xAAAA));
+
     /* a later transfer is over the capacity */
     begin(4100);
     paint(SCRATCH, WORDS, 0xAAAA);

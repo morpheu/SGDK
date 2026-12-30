@@ -37,6 +37,7 @@ static u16 dataBufferSize;
 
 // current queue index (0 = empty / queueSize = full)
 static u16 queueIndex;
+// 1 + number of transfers which fit in the capacity, 0 while it is not exceeded
 static u16 queueIndexLimit;
 static u16 queueTransferSize;
 
@@ -205,7 +206,7 @@ void DMA_flushQueue()
         // we choose to ignore over capacity transfers ?
         if (flag & DMA_OVERCAPACITY_IGNORE)
         {
-            i = queueIndexLimit;
+            i = queueIndexLimit - 1;
 
 #if (LIB_LOG_LEVEL >= LOG_LEVEL_WARNING)
             KLog_U3_("DMA_flushQueue(..) warning: frame #", vtimer, " - transfer size is above ", maxTransferPerFrame, " bytes (", queueTransferSize, "), some transfers are ignored !");
@@ -531,7 +532,7 @@ NO_INLINE bool DMA_queueDmaFast(u8 location, void* from, u16 to, u16 len, u16 st
             KLog_S4("DMA_queueDmaFast(..) warning: transfer size limit raised on transfer #", queueIndex - 1, " on frame #", vtimer, ", current size = ", queueTransferSize, "  max allowed = ", maxTransferPerFrame);
 #endif
             // store limit index
-            queueIndexLimit = queueIndex - 1;
+            queueIndexLimit = queueIndex;
 
 #ifdef DMA_DEBUG
             KLog_U1("  Queue index limit set at ", queueIndexLimit);
