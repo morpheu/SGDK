@@ -233,7 +233,7 @@
     "fixture": "routines",
     "checkpoints": [900, 960],
     "expect": { "counter_advance": 60,
-      "memory": { "last": { "fixtureDone": 1, "fixtureChecks": 8700, "fixtureFailures": 0, "fixtureFirstFailure": 0 } } }
+      "memory": { "last": { "fixtureDone": 1, "fixtureChecks": 8731, "fixtureFailures": 0, "fixtureFirstFailure": 0 } } }
   },
   "resources": {
     "fixture": "resources",

@@ -8,3 +8,4 @@ void check(bool ok);
 u32 value32(void);
 
 void heapChecks(void);
+void textChecks(void);

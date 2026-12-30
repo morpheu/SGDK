@@ -355,6 +355,7 @@ int main(bool hardReset)
     arithmetic();
     sorting();
     heapChecks();
+    textChecks();
     fixtureDone = TRUE;
 
     while (TRUE)
