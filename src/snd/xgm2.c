@@ -683,7 +683,8 @@ static void doFade(const u16 fmVolStart, const u16 fmVolEnd, const u16 psgVolSta
 
 bool XGM2_isProcessingFade(void)
 {
-    return (Z80_getVIntCallback() != NULL)?TRUE:FALSE;
+    // Z80_getVIntCallback() never returns NULL
+    return (Z80_getVIntCallback() == &vintFadeProcess)?TRUE:FALSE;
 }
 
 void XGM2_fadeIn(const u16 frame)

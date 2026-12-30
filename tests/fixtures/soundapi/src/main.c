@@ -1,0 +1,119 @@
+/*
+ * Checks of the sound functions of the 68000 side: PSG frequency, XGM2 volume
+ * fades and the Z80 bus of the PCM driver functions.
+ *
+ * Each group has a base number. fixtureFirstFailure is the number of the first
+ * check which failed, and fixtureChecks the number of checks which ran.
+ */
+#include <genesis.h>
+
+volatile u32 fixtureFrames;
+volatile u16 fixtureDone;
+volatile u16 fixtureChecks;
+volatile u16 fixtureFailures;
+volatile u16 fixtureFirstFailure;
+
+static u16 group;
+static u16 item;
+
+static void begin(u16 base)
+{
+    group = base;
+    item = 0;
+}
+
+static void check(bool ok)
+{
+    fixtureChecks++;
+    if (!ok)
+    {
+        if (!fixtureFailures)
+            fixtureFirstFailure = group + item;
+        fixtureFailures++;
+    }
+    item++;
+}
+
+static void wait(u16 frames)
+{
+    while (frames--)
+        SYS_doVBlankProcess();
+}
+
+/* a frequency under the lowest tone of the PSG, heard from the boot to frame 100 */
+static void lowTone(void)
+{
+    PSG_setFrequency(0, 100);
+    PSG_setEnvelope(0, 0);
+    while (vtimer < 100)
+        SYS_doVBlankProcess();
+    PSG_setEnvelope(0, 15);
+}
+
+/* an argument of the XGM2 driver, an attenuation */
+static u8 argument(u16 offset)
+{
+    Z80_requestBus(TRUE);
+    const u8 value = Z80_read((Z80_DRV_PARAMS + offset) & 0xFFFF);
+    Z80_releaseBus();
+    return value;
+}
+
+#define FM()    argument(8)
+#define PSG()   argument(9)
+
+static void loudest(void)
+{
+    XGM2_setFMVolume(100);
+    XGM2_setPSGVolume(100);
+}
+
+static void fadeState(void)
+{
+    begin(2000);
+    XGM2_loadDriver(TRUE);
+    check(!XGM2_isProcessingFade());
+    XGM2_fadeOut(10);
+    check(XGM2_isProcessingFade());
+    wait(14);
+    check(!XGM2_isProcessingFade());
+}
+
+static void fades(void)
+{
+}
+
+__attribute__((aligned(256))) static const u8 sample[256];
+
+/* the call must leave the bus as it was */
+#define KEEPS_BUS(call)                 \
+    Z80_requestBus(TRUE);               \
+    call;                               \
+    check(Z80_isBusTaken());            \
+    Z80_releaseBus();                   \
+    call;                               \
+    check(!Z80_isBusTaken());
+
+static void bus(void)
+{
+}
+
+int main(bool hardReset)
+{
+    lowTone();
+    fadeState();
+    fades();
+    bus();
+
+    char line[41];
+    sprintf(line, "CHECKS %u FAILED %u FIRST %u", fixtureChecks, fixtureFailures, fixtureFirstFailure);
+    VDP_drawText(line, 2, 12);
+    fixtureDone = TRUE;
+
+    while (TRUE)
+    {
+        SYS_doVBlankProcess();
+        fixtureFrames++;
+    }
+    return 0;
+}

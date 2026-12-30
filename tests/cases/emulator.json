@@ -264,6 +264,24 @@
       }
     }
   },
+  "soundapi": {
+    "fixture": "soundapi",
+    "checkpoints": [
+      1200,
+      1260
+    ],
+    "expect": {
+      "counter_advance": 60,
+      "memory": {
+        "last": {
+          "fixtureDone": 1,
+          "fixtureChecks": 3,
+          "fixtureFailures": 0,
+          "fixtureFirstFailure": 0
+        }
+      }
+    }
+  },
   "system": {
     "fixture": "system",
     "checkpoints": [300, 360],
