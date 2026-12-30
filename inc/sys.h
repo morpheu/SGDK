@@ -489,6 +489,8 @@ void SYS_hideFrameLoad(void);
 /**
  *  \brief
  *      Computes full ROM checksum and return it.<br>
+ *      The result is 0 for an intact ROM, as the header holds the checksum of the rest.<br>
+ *      A debug ROM with a symbol table is not checked: the result is always 0.<br>
  *      The checksum is a custom fast 32 bit checksum converted to 16 bit at end
  */
 u16 SYS_computeChecksum(void);

@@ -67,6 +67,8 @@ extern void MEM_init();
 
 // main function
 extern int main(bool hardReset);
+// address of the symbol table appended to debug ROMs, 0 without one (error_a.s)
+extern const u32 MDDBG__SymbolDataPtr;
 
 // forward
 static void internal_reset();
@@ -993,11 +995,18 @@ NO_INLINE u16 SYS_computeChecksum()
     u32 adr;
     u32 chk;
 
+    // a symbol table of unknown size follows the image and is part of the header checksum
+    if (MDDBG__SymbolDataPtr) return 0;
+
+    const u32 size = ROM_SIZE;
+
     chk = 0;
-    for(adr = 0; adr < ROM_SIZE; adr += BANK_SIZE)
+    for(adr = 0; adr < size; adr += BANK_SIZE)
     {
+        // reading past the end of the ROM would read mirrors of it, which cancel out
+        const u32 remain = size - adr;
         // dword x8 checksum
-        u16 len = BANK_SIZE / (4 * 8);
+        u16 len = ((remain < BANK_SIZE) ? remain : BANK_SIZE) / (4 * 8);
         // get source pointer
         u32* src = (u32 *) FAR(adr);
 
