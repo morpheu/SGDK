@@ -113,6 +113,11 @@ static void support(void)
     check(gunOff());
     JOY_setSupport(PORT_1, JOY_SUPPORT_6BTN);
     padAgain();
+
+    begin(3000);
+    phaser();
+    JOY_setSupport(PORT_1, JOY_SUPPORT_6BTN);
+    padAgain();
 }
 
 int main(bool hardReset)

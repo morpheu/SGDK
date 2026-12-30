@@ -346,6 +346,11 @@ NO_INLINE void JOY_setSupport(u16 port, u16 support)
 
     if (port > PORT_2) return;
 
+    /* turn the light gun off first, else its hardware setup stays */
+    if ((portSupport[port] >= JOY_SUPPORT_MENACER) && (portSupport[port] <= JOY_SUPPORT_PHASER)
+            && (support != portSupport[port]) && (support != JOY_SUPPORT_OFF))
+        JOY_setSupport(port, JOY_SUPPORT_OFF);
+
     // set before portSupport, which makes JOY_update() call them
     switch (support)
     {
