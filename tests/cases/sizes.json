@@ -1,9 +1,9 @@
 {
-  "minimal": { "rom_unpadded": 17388, "rom_packaged": 131072, "ram_static": 1420 },
-  "text": { "rom_unpadded": 17380, "rom_packaged": 131072, "ram_static": 1420 },
-  "input": { "rom_unpadded": 17408, "rom_packaged": 131072, "ram_static": 1424 },
-  "sprite": { "rom_unpadded": 26236, "rom_packaged": 131072, "ram_static": 1432 },
-  "dma": { "rom_unpadded": 19580, "rom_packaged": 131072, "ram_static": 2010 },
-  "lz4w": { "rom_unpadded": 24988, "rom_packaged": 131072, "ram_static": 1424 },
-  "aplib": { "rom_unpadded": 24924, "rom_packaged": 131072, "ram_static": 1424 }
+  "minimal": { "rom_unpadded": 17288, "rom_packaged": 131072, "ram_static": 1420 },
+  "text": { "rom_unpadded": 17280, "rom_packaged": 131072, "ram_static": 1420 },
+  "input": { "rom_unpadded": 17308, "rom_packaged": 131072, "ram_static": 1424 },
+  "sprite": { "rom_unpadded": 26136, "rom_packaged": 131072, "ram_static": 1432 },
+  "dma": { "rom_unpadded": 19480, "rom_packaged": 131072, "ram_static": 2010 },
+  "lz4w": { "rom_unpadded": 24888, "rom_packaged": 131072, "ram_static": 1424 },
+  "aplib": { "rom_unpadded": 24824, "rom_packaged": 131072, "ram_static": 1424 }
 }

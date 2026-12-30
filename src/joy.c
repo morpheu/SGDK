@@ -275,12 +275,6 @@ NO_INLINE void JOY_reset()
         }
     }
 
-    /* now update pads to reflect true type (3 or 6 button) */
-    if ((portType[PORT_1] == PORT_TYPE_PAD) && (joyType[JOY_1] == JOY_TYPE_PAD3))
-        portSupport[PORT_1] = JOY_SUPPORT_3BTN;
-    if ((portType[PORT_2] == PORT_TYPE_PAD) && (joyType[JOY_2] == JOY_TYPE_PAD3))
-        portSupport[PORT_2] = JOY_SUPPORT_3BTN;
-
     /* restore ints */
     SYS_enableInts();
 
