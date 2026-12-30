@@ -94,7 +94,8 @@ Pool* OBJ_createObjectPool(u16 size, u16 objectSize);
  *      Object pool to allocate from (see pool.h unit)
  *
  *  \return the created object or NULL if an error occured (no more available object in pool or invalid pool).
- *  The returned object is initialized to 0
+ *  Only the fields of #Object are initialized. The rest of the object keeps what it had before,
+ *  which is 0 only until the object is used for the first time.
  *
  *  \see OBJ_release(..)
  */
@@ -119,6 +120,8 @@ void OBJ_release(Pool* pool, Object* object, bool maintainCoherency);
 /**
  *  \brief
  *      Iterate over all active objects from the given object pool and call <i>update</i> method for each of them.<br>
+ *      An <i>update</i> method can release its own object. If it releases another object which was already
+ *      updated or not, an object can be updated twice in the same call.<br>
  *
  *  \param pool
  *      Object pool to update all objects from.

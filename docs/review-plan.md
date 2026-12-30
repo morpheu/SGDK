@@ -91,3 +91,19 @@ upstream base, with the code around each change.
 No defect was found in the DMA split, `getLog2`, `memcmp`, `strcmp`, `sprintf`,
 the release error screen, the controller options or `YM2612_reset`. Nothing was
 tested on hardware in this stage. The test programs in `tests/` were not reviewed.
+
+### Stage 1: base routines (in progress)
+
+Read so far: `memory.c`, `memory_a.s`, `pool.c`, `object.c`. Still to do:
+`string`, `maths`, `maths3D`, `tools`.
+
+| Finding | Severity | Result |
+| --- | --- | --- |
+| `MEM_allocAt` corrupts the heap when it splits a free block which is followed by a used one | high | fixed |
+| `MEM_alloc`, `MEM_allocAt`: the size plus header overflows 16 bits | medium | fixed |
+| `POOL_create`: the bank and stack sizes are truncated to 16 bits | medium | fixed |
+| `MEM_allocAt` returns the address plus 2, not the address as documented | low | documentation fixed |
+| `OBJ_create` documents an object initialized to 0, only `Object` fields are | low | documentation fixed |
+| `MEM_getLargestFreeBlock` includes the block header | low | documented |
+| `OBJ_updateAll` updates an object twice when a callback releases another one | low | documented |
+| Releases with and without `maintainCoherency` mixed in one pool corrupt the stack used to iterate | low | rejected: the option is chosen per pool |

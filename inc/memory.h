@@ -153,7 +153,8 @@ u16  MEM_getFree(void);
 u16  MEM_getAllocated(void);
 /**
  *  \brief
- *      Return largest free memory block in bytes
+ *      Return largest free memory block in bytes.<br>
+ *      It includes the 2 bytes header of a block, so MEM_alloc(..) can allocate up to this value minus 2.
  */
 u16  MEM_getLargestFreeBlock(void);
 
@@ -189,15 +190,15 @@ void* MEM_alloc(u16 size);
  *      Allocate memory block at a specific address (useful for short addressing or fixed low level working address)
  *
  *  \param addr
- *      Address where we want to allocate memory
+ *      Even address of the block, including its 2 bytes header
  *  \param size
  *      Number of bytes to allocate
  *  \return
- *      On success, a pointer to the memory block allocated by the function (should match the <i>addr</i> parameter).
+ *      On success, a pointer to the memory block allocated by the function, which is <i>addr</i> + 2.
  *      The type of this pointer is always void*, which can be cast to the desired type of data pointer in order to be dereferenceable.
  *      If the function failed to allocate the requested block of memory (or if specified size = 0), a <i>NULL</i> pointer is returned.
  *
- * Allocates a block of size bytes of memory at the given address, returning a pointer to the beginning of the block (equal to the address here).
+ * Allocates a block of size bytes of memory whose header is at the given address.
  * The content of the newly allocated block of memory is not initialized, remaining with indeterminate values.
  */
  void* MEM_allocAt(u32 addr, u16 size);

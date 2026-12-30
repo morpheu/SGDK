@@ -3,6 +3,20 @@
 Changes to the SDK since upstream `d63c5bd2`. Tests, documentation and CI are
 not listed.
 
+## Fixes to the memory allocator and object pools
+
+Found in the review of stage 1 (see [review-plan.md](review-plan.md)). All three
+are also in upstream.
+
+- `MEM_allocAt` in the middle of a free block followed by a used one made the
+  heap overlap the used block.
+- `MEM_alloc` and `MEM_allocAt` with a size over 65532 returned a block of almost
+  no bytes or corrupted the heap. They now return `NULL`.
+- `POOL_create` with a bank or a stack over 64 KB kept only the low 16 bits of the
+  size, then wrote past the block. It now returns `NULL`.
+- Size: 4 to 8 bytes in the fixtures.
+- Tests: the `routines` emulator case. Not verified on hardware.
+
 ## Routine fixes
 
 Found by the `routines` fixture. They are also present upstream.
