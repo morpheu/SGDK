@@ -81,6 +81,36 @@ static void fadeState(void)
 
 static void fades(void)
 {
+    /* an odd number of frames */
+    begin(3000);
+    loudest();
+    XGM2_fadeOut(61);
+    wait(64);
+    check(FM() == 127);
+    check(PSG() == 15);
+
+    /* more than 511 frames */
+    begin(4000);
+    loudest();
+    XGM2_fadeOut(600);
+    wait(300);
+    check((FM() >= 6) && (FM() <= 18));
+    check((PSG() >= 2) && (PSG() <= 5));
+    wait(304);
+    check(FM() == 127);
+    check(PSG() == 15);
+
+    /* to a level, then back from silence */
+    begin(5000);
+    loudest();
+    XGM2_fadeTo(50, 50, 30);
+    wait(33);
+    check(FM() == 10);
+    check(PSG() == 3);
+    XGM2_fadeIn(1);
+    wait(4);
+    check(FM() == 0);
+    check(PSG() == 0);
 }
 
 __attribute__((aligned(256))) static const u8 sample[256];

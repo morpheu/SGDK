@@ -275,7 +275,7 @@
       "memory": {
         "last": {
           "fixtureDone": 1,
-          "fixtureChecks": 3,
+          "fixtureChecks": 13,
           "fixtureFailures": 0,
           "fixtureFirstFailure": 0
         }

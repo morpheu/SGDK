@@ -181,10 +181,13 @@ static u16 psgVol;
 static bool restoreVolume;
 
 // fade vars
-static f16 fadeFMVol;
-static f16 fadePSGVol;
-static f16 fadeFMVolStep;
-static f16 fadePSGVolStep;
+// volumes and steps of the fade, 16.16 fixed point, then the volumes to end on
+static s32 fadeFMVol;
+static s32 fadePSGVol;
+static s32 fadeFMVolStep;
+static s32 fadePSGVolStep;
+static u16 fadeFMVolEnd;
+static u16 fadePSGVolEnd;
 static u16 fadeCount;
 static FadeEndProcess fadeEndProcess;
 
@@ -657,24 +660,19 @@ static void doFade(const u16 fmVolStart, const u16 fmVolEnd, const u16 psgVolSta
 {
     if (frame == 0) return;
 
-    f16 fmVolStartF = FIX16(fmVolStart);
-    f16 psgVolStartF = FIX16(psgVolStart);
-    f16 fmVolEndF = FIX16(fmVolEnd);
-    f16 psgVolEndF = FIX16(psgVolEnd);
-    // we use "/ 2" as we alternate PSG and FM volume update on fading
-    f16 frameF = FIX16(frame) / 2;
-
-    // set fade process variables
-    fadeFMVol = fmVolStartF;
-    fadePSGVol = psgVolStartF;
-    fadeFMVolStep = F16_div(fmVolEndF - fmVolStartF, frameF);
-    fadePSGVolStep = F16_div(psgVolEndF - psgVolStartF, frameF);
+    fadeFMVolEnd = min(fmVolEnd, 100);
+    fadePSGVolEnd = min(psgVolEnd, 100);
+    fadeFMVol = (s32) min(fmVolStart, 100) << 16;
+    fadePSGVol = (s32) min(psgVolStart, 100) << 16;
+    // one volume changes per frame: FM on frame/2 of them, PSG on the others
+    fadeFMVolStep = (((s32) fadeFMVolEnd << 16) - fadeFMVol) / (s32) max(frame / 2, 1);
+    fadePSGVolStep = (((s32) fadePSGVolEnd << 16) - fadePSGVol) / (s32) ((frame + 1) / 2);
     fadeCount = frame;
     fadeEndProcess = fep;
 
     // init fade
-    setFMVolume(F16_toInt(fadeFMVol));
-    setPSGVolume(F16_toInt(fadePSGVol));
+    setFMVolume(fadeFMVol >> 16);
+    setPSGVolume(fadePSGVol >> 16);
 
     // add task for vblank process
     Z80_setVIntCallback(&vintFadeProcess);
@@ -1048,12 +1046,12 @@ static void vintFadeProcess(void)
     if (fadeCount & 1)
     {
         fadeFMVol += fadeFMVolStep;
-        setFMVolume(F16_toInt(fadeFMVol));
+        setFMVolume(fadeFMVol >> 16);
     }
     else
     {
         fadePSGVol += fadePSGVolStep;
-        setPSGVolume(F16_toInt(fadePSGVol));
+        setPSGVolume(fadePSGVol >> 16);
     }
 
     // mark volume need to be restored
@@ -1062,6 +1060,10 @@ static void vintFadeProcess(void)
     // end of fade ?
     if (fadeCount == 0)
     {
+        // the steps are truncated
+        setFMVolume(fadeFMVolEnd);
+        setPSGVolume(fadePSGVolEnd);
+
         // end process to do
         switch(fadeEndProcess)
         {
