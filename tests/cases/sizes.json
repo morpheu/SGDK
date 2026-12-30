@@ -4,6 +4,6 @@
   "input": { "rom_unpadded": 17404, "rom_packaged": 131072, "ram_static": 1424 },
   "sprite": { "rom_unpadded": 26232, "rom_packaged": 131072, "ram_static": 1432 },
   "dma": { "rom_unpadded": 19576, "rom_packaged": 131072, "ram_static": 2010 },
-  "lz4w": { "rom_unpadded": 24996, "rom_packaged": 131072, "ram_static": 1424 },
-  "aplib": { "rom_unpadded": 24932, "rom_packaged": 131072, "ram_static": 1424 }
+  "lz4w": { "rom_unpadded": 24984, "rom_packaged": 131072, "ram_static": 1424 },
+  "aplib": { "rom_unpadded": 24920, "rom_packaged": 131072, "ram_static": 1424 }
 }

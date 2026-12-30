@@ -502,6 +502,7 @@ static void setTileMapDataRow(VDPPlane plane, const u16 *data, u16 row, u16 x, u
 
 static void setTileMapDataRowEx(VDPPlane plane, const u16 *data, u16 basetile, u16 row, u16 x, u16 w, TransferMethod tm)
 {
+    u16* tmp;
     const u16 addr = VDP_getPlaneAddress(plane, x, row);
 
     if (tm >= DMA_QUEUE)
@@ -509,21 +510,21 @@ static void setTileMapDataRowEx(VDPPlane plane, const u16 *data, u16 basetile, u
         // get temp buffer and schedule DMA
         u16* buf = DMA_allocateAndQueueDma(DMA_VRAM, addr, w, 2);
 
-#if (LIB_LOG_LEVEL >= LOG_LEVEL_ERROR)
         if (!buf)
         {
+#if (LIB_LOG_LEVEL >= LOG_LEVEL_ERROR)
             KLog("VDP_setTileMapDataRowEx failed: DMA temporary buffer is full");
+#endif
             return;
         }
-#endif
         // then prepare data in buffer that will be transferred by DMA
         prepareTileMapDataRowEx(buf, w, data, basetile);
     }
     // DMA is interesting only for long transfer
-    else if ((tm == DMA) && (w > 16))
+    // (without room in the temporary buffer the CPU does the copy)
+    else if ((tm == DMA) && (w > 16) && ((tmp = DMA_allocateTemp(w)) != NULL))
     {
-        // allocate on DMA buffer
-        u16* buf = DMA_allocateTemp(w);
+        u16* buf = tmp;
 
         // prepare tilemap data into temp buffer
         prepareTileMapDataRowEx(buf, w, data, basetile);
@@ -581,6 +582,7 @@ void VDP_setTileMapDataRowEx(VDPPlane plane, const u16 *data, u16 basetile, u16 
 
 static void setTileMapDataColumn(VDPPlane plane, const u16 *data, u16 column, u16 y, u16 h, u16 wm, TransferMethod tm)
 {
+    u16* tmp;
     const u16 addr = VDP_getPlaneAddress(plane, column, y);
     const u16 pw = (plane == WINDOW)?windowWidth:planeWidth;
 
@@ -594,21 +596,21 @@ static void setTileMapDataColumn(VDPPlane plane, const u16 *data, u16 column, u1
         // get temp buffer and schedule DMA
         u16* buf = DMA_allocateAndQueueDma(DMA_VRAM, addr, h, pw * 2);
 
-#if (LIB_LOG_LEVEL >= LOG_LEVEL_ERROR)
         if (!buf)
         {
+#if (LIB_LOG_LEVEL >= LOG_LEVEL_ERROR)
             KLog("VDP_setTileMapDataColumn failed: DMA temporary buffer is full");
+#endif
             return;
         }
-#endif
         // then prepare data in buffer that will be transferred by DMA
         prepareTileMapDataColumn(buf, h, data, wm);
     }
     // DMA is interesting only for long transfer
-    else if ((tm == DMA) && (h > 16))
+    // (without room in the temporary buffer the CPU does the copy)
+    else if ((tm == DMA) && (h > 16) && ((tmp = DMA_allocateTemp(h)) != NULL))
     {
-        // allocate on DMA buffer
-        u16* buf = DMA_allocateTemp(h);
+        u16* buf = tmp;
 
         // prepare tilemap data into temp buffer
         prepareTileMapDataColumn(buf, h, data, wm);
@@ -659,6 +661,7 @@ static void setTileMapDataColumn(VDPPlane plane, const u16 *data, u16 column, u1
 
 static void setTileMapDataColumnEx(VDPPlane plane, const u16 *data, u16 basetile, u16 column, u16 y, u16 h, u16 wm, TransferMethod tm)
 {
+    u16* tmp;
     const u16 addr = VDP_getPlaneAddress(plane, column, y);
     const u16 pw = (plane == WINDOW)?windowWidth:planeWidth;
 
@@ -672,21 +675,21 @@ static void setTileMapDataColumnEx(VDPPlane plane, const u16 *data, u16 basetile
         // get temp buffer and schedule DMA
         u16* buf = DMA_allocateAndQueueDma(DMA_VRAM, addr, h, pw * 2);
 
-#if (LIB_LOG_LEVEL >= LOG_LEVEL_ERROR)
         if (!buf)
         {
+#if (LIB_LOG_LEVEL >= LOG_LEVEL_ERROR)
             KLog("setTileMapDataColumnEx(..) failed: DMA temporary buffer is full");
+#endif
             return;
         }
-#endif
         // then prepare data in buffer that will be transferred by DMA
         prepareTileMapDataColumnEx(buf, h, data, basetile, wm);
     }
     // DMA is interesting only for long transfer
-    else if ((tm == DMA) && (h > 16))
+    // (without room in the temporary buffer the CPU does the copy)
+    else if ((tm == DMA) && (h > 16) && ((tmp = DMA_allocateTemp(h)) != NULL))
     {
-        // allocate on DMA buffer
-        u16* buf = DMA_allocateTemp(h);
+        u16* buf = tmp;
 
         // prepare tilemap data into temp buffer
         prepareTileMapDataColumnEx(buf, h, data, basetile, wm);

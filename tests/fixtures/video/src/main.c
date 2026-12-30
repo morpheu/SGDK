@@ -265,6 +265,32 @@ static void maps(void)
             check(cell(q[0], q[1] + q[3]) == 0);
         }
 
+    /* DMA of more than 16 cells without room in the temporary buffer */
+    begin(7000);
+    const u16 buffer = DMA_getBufferSize() / 2;
+    check(DMA_allocateTemp(buffer) != NULL);
+    VDP_clearPlane(BG_B, TRUE);
+    VDP_setTileMapDataRectEx(BG_B, map, BASE, 0, 0, 20, 1, MAP_W, DMA);
+    VDP_waitDMACompletion();
+    check(drawn(0, 0, 20, 1, TRUE));
+    check(DMA_allocateTemp(1) == NULL);
+
+    VDP_clearPlane(BG_B, TRUE);
+    VDP_setTileMapDataColumn(BG_B, map, 5, 0, 20, MAP_W, DMA);
+    VDP_waitDMACompletion();
+    bool ok = TRUE;
+    for (u16 i = 0; i < 20; i++)
+        ok &= cell(5, i) == map[i * MAP_W];
+    check(ok);
+
+    VDP_clearPlane(BG_B, TRUE);
+    VDP_setTileMapDataColumnEx(BG_B, map, BASE, 6, 0, 20, MAP_W, DMA);
+    VDP_waitDMACompletion();
+    ok = TRUE;
+    for (u16 i = 0; i < 20; i++)
+        ok &= cell(6, i) == ((BASE & 0x9800) | (map[i * MAP_W] + (BASE & 0x67FF)));
+    check(ok);
+    DMA_releaseTemp(buffer);
     VDP_clearPlane(BG_B, TRUE);
 }
 
