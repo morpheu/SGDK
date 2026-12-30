@@ -127,6 +127,35 @@ median and worst score of each subtest over three repetitions; higher is better.
 - Differences are reported and never fail the command. It is not part of CI.
 - The scores are not hardware timing.
 
+## Mega Space Manbow
+
+```sh
+make -f tests/Makefile test-manbow BASE=<commit> MANBOW_DIR=<path> SELF=1   # base against itself
+make -f tests/Makefile test-manbow BASE=<commit> MANBOW_DIR=<path>          # working tree against base
+```
+
+It needs a local checkout of the private game with its generated data
+(`src/gen`), Docker and a C compiler. It is not part of CI.
+
+- The checkout is only read. The game is cloned twice at its `HEAD` commit, so
+  uncommitted changes of the game are not built. The ignored files of `src/gen`
+  and `res` are copied as they are, not regenerated, and may be newer than the
+  commit. The original ROM is not copied.
+- One SDK image is built for each side. The report records the hashes of its
+  libraries and tools.
+- Compared: unpadded and packaged ROM and static RAM; the `g_state` and
+  `enemy_ram` variables and a screenshot at five frames of each of the nine
+  stages, with automatic fire; and the frame counts of the game's
+  `tools/md_performance.py`.
+- Differences are listed and fail the command only with `SELF=1` or
+  `EXPECT_ZERO=1`. Run `SELF=1` first: without a clean result there, the other
+  comparison means nothing. State and screens can differ only because one build
+  dropped a frame.
+- Everything, including `report.json`, stays in `~/.cache/sgdk-manbow`
+  (`--out` of `tests/runner/manbow.py`), never in either repository. The
+  directory must be visible to the Docker VM.
+- The numbers come from Genesis Plus GX, not from hardware.
+
 ## Samples
 
 ```sh

@@ -27,15 +27,17 @@ Verified against revision `5f08be7d`:
 Copy and simplify what is needed. Tests in this repository must not depend on a
 Manbow checkout.
 
-## Status on 2026-12-28
+## Status on 2026-12-30
 
 - Phases 1 to 4: done.
 - Phase 5: fixtures for input, controllers, sprites, maps, sound, DMA,
   compression, font and exceptions, and the samples compile. Portable
   routines and resource conversion are checked inside the ROM. The benchmark runs
   unattended and reports differences; no timing gates the build.
-- Phase 6: done once by hand at Manbow commit `8aeff18`, with no `test-manbow`
-  command. It found the upgrade notes in [docs/differences.md](docs/differences.md).
+- Phase 6: `test-manbow` exists. A first run by hand at Manbow commit `8aeff18`
+  found the upgrade notes in [docs/differences.md](docs/differences.md). At
+  `be1520f` the fork base compared with itself gave no difference; the results
+  against upstream and SGDK 2.11 are in [docs/findings.md](docs/findings.md).
 - Phase 7: no automation yet. On 2026-12-28 the maintainer tested by hand on a
   MiSTer the Manbow ROM built with the fork at `e93f4176`, and reported it working.
   That is one game, not the fixtures, and the core version was not recorded.

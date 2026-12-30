@@ -53,3 +53,27 @@ Observed with the `soundxgm` fixture in Genesis Plus GX, on 2026-12-30.
   hardware does.
 - To reproduce: add a last audio window with `"silent": true` to the `soundxgm`
   case in `tests/cases/emulator.json`.
+
+## Mega Space Manbow: comparison of 2026-12-30
+
+Game commit `be1520f`, fork at `36971bd9`, `test-manbow`, Genesis Plus GX.
+
+| | upstream `d63c5bd2` | SGDK 2.11 | fork |
+|---|---|---|---|
+| unpadded ROM, bytes | 4045986 | 4106914 | 4076798 |
+| static RAM, bytes | 56430 | 56584 | 56426 |
+| lost frames, 18 runs of 8700 VBlanks | 689 | 674 | 736 |
+
+**The ROM is 30812 bytes larger than with upstream, from alignment.** The game
+aligns `z80snd_rom` to 32 KB. With upstream the data before it ends 330 bytes
+under `0x300000`. With the fork the 768 bytes of `font_default_1bpp` are placed
+just before it, the data crosses that address and the block moves to `0x308000`.
+The sizes of the code and data symbols are 2000 bytes smaller with the fork. The
+packaged ROM grows from 4063232 to 4194304 bytes. Any change of a few hundred
+bytes, in the game or in the SDK, can move this boundary either way.
+
+**Lost frames are slightly more.** 0.47% against 0.44% and 0.43%. Most stages
+differ by a few frames in both directions. Stage 2 is the largest: 22 to 32 and
+34 to 40 frames against upstream, and 89 fewer enemy script steps in one run.
+The cause was not looked into: once a frame is lost the runs diverge, so state
+and screenshots differ too.

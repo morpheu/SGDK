@@ -4,7 +4,7 @@
 PYTHON ?= python3
 platform = $(if $(PLATFORM),--platform $(PLATFORM))
 
-.PHONY: test test-host test-emulator regression size-report compare upstream-inventory samples benchmark
+.PHONY: test test-host test-emulator regression size-report compare upstream-inventory samples benchmark test-manbow
 
 test: test-host
 	$(PYTHON) tests/runner/build.py $(platform)
@@ -30,6 +30,10 @@ samples:
 
 benchmark:
 	$(PYTHON) tests/runner/benchmark.py $(if $(BASE),--base $(BASE)) $(platform)
+
+test-manbow:
+	$(if $(and $(BASE),$(MANBOW_DIR)),,$(error usage: make -f tests/Makefile test-manbow BASE=<commit> MANBOW_DIR=<path> [SELF=1]))
+	$(PYTHON) tests/runner/manbow.py --base $(BASE) --manbow $(MANBOW_DIR) $(if $(SELF),--self) $(if $(EXPECT_ZERO),--expect-zero) $(platform)
 
 upstream-inventory:
 	$(PYTHON) tests/runner/inventory.py
