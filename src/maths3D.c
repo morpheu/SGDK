@@ -181,6 +181,8 @@ void M3D_combineTransform(Transformation3D* left, Transformation3D* right, Trans
     matRes->c.z = ((mat1->c.x * mat2->a.z) + (mat1->c.y * mat2->b.z) + (mat1->c.z * mat2->c.z)) >> FIX16_FRAC_BITS;
     tRes->z = (((mat1->c.x * t2->x) + (mat1->c.y * t2->y) + (mat1->c.z * t2->z)) >> FIX16_FRAC_BITS) + t1->z;
 
+    // the matrix is built, don't rebuild it from the rotation
+    result->rebuildMat = 0;
     // rebuild matrix cached infos
     M3D_buildMat3DExtras(result);
 }
@@ -198,6 +200,7 @@ void M3D_combineTranslationLeft(Translation3D* left, Transformation3D* right, Tr
         result->cameraInv = right->cameraInv;
         result->lightInv = right->lightInv;
     }
+    result->rebuildMat = 0;
 
 //              x y z t   x y z t
 //
@@ -229,6 +232,7 @@ void M3D_combineTranslationRight(Transformation3D* left, Translation3D* right, T
         result->cameraInv = left->cameraInv;
         result->lightInv = left->lightInv;
     }
+    result->rebuildMat = 0;
 
 //              x y z t   x y z t
 //
