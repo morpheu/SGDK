@@ -87,3 +87,26 @@ upstream. Followed up the same day on stage 2:
 A difference of this size in one scripted run of the game says nothing about the
 SDK. Delaying only the automatic fire by a few frames mostly gives the same run
 again, so it does not show this spread.
+
+## Base routines: observed in the stage 1 review, not changed
+
+**`F16_atan2` is inaccurate near the diagonals.** A simulation in Python of the
+integer arithmetic, not run on the target, gives an error of up to 6.4 degrees,
+about 40 degrees for `atan(1)`. The series used converges slowly near 1 and its
+coefficients lose precision in 6 bits. `F16_getAngle` returns exactly 45 on a
+diagonal, so it jumps next to it. A better method (a table) changes results and
+size, so it needs a decision.
+
+The following come from reading the code and were not reproduced:
+
+- `F16_tan(FIX16(90))` divides by zero, which stops the program.
+- `F16_log2`, `F16_log10` and `F16_sqrt` of a negative value read before their
+  table.
+- `fix16ToStr`, `fix32ToStr` and the fast forms of the most negative value print a
+  wrong number.
+- `intToHex(0, str, 0)` writes an empty string, `uintToStr(0, str, 0)` writes `0`.
+- `getApproximatedDistance` overflows for distances above about 17 million.
+- `M3D_project_*` of a point very close to the camera plane overflows the scale.
+- `qsort_*(data, 0, size - 1)` with a size of 0 sorts 65536 elements.
+- The `KLog` functions and `kprintf` overflow their 256 byte buffer with long
+  texts.

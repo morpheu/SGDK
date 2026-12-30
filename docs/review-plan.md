@@ -92,10 +92,11 @@ No defect was found in the DMA split, `getLog2`, `memcmp`, `strcmp`, `sprintf`,
 the release error screen, the controller options or `YM2612_reset`. Nothing was
 tested on hardware in this stage. The test programs in `tests/` were not reviewed.
 
-### Stage 1: base routines (in progress)
+### Stage 1: base routines
 
-Read so far: `memory.c`, `memory_a.s`, `pool.c`, `object.c`. Still to do:
-`string`, `maths`, `maths3D`, `tools`.
+Read `memory`, `pool`, `object`, `string`, `maths`, `maths3D` and `tools`, C and
+assembly. Not read: the lookup tables, `bmp`, and the unpackers in `tools_a.s`,
+which the compression cases cover and which were not reviewed line by line.
 
 | Finding | Severity | Result |
 | --- | --- | --- |
@@ -107,3 +108,12 @@ Read so far: `memory.c`, `memory_a.s`, `pool.c`, `object.c`. Still to do:
 | `MEM_getLargestFreeBlock` includes the block header | low | documented |
 | `OBJ_updateAll` updates an object twice when a callback releases another one | low | documented |
 | Releases with and without `maintainCoherency` mixed in one pool corrupt the stack used to iterate | low | rejected: the option is chosen per pool |
+| `sprintf` padding, precision and unfinished specifier | medium | fixed |
+| `M3D_combine*` leaves the result to be rebuilt over the combination | medium | fixed |
+| `qsort_*` recursion can overflow the stack | medium | fixed |
+| Resource allocations truncate sizes over 64 KB | medium | fixed |
+| `setRandomSeed` has 8 seeds which break `random` | medium | fixed |
+| `F16_cos`, `F32_cos` wrong above 421 degrees | low | fixed |
+| `strnlen` reads past `maxlen` | low | fixed |
+| `F16_atan`, `F16_atan2` are off by up to 6.4 degrees | medium | recorded in [findings.md](findings.md) |
+| Other limits of numbers near the ends of their types | low | recorded in [findings.md](findings.md) |

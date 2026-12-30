@@ -3,6 +3,28 @@
 Changes to the SDK since upstream `d63c5bd2`. Tests, documentation and CI are
 not listed.
 
+## Fixes to strings, maths, 3D transforms and tools
+
+Found in the review of stage 1. All are also in upstream.
+
+- `sprintf` wrote the sign before the padding spaces (`-  42`), cut numbers to
+  the precision instead of using it as the minimum number of digits, and read
+  past a format which ended inside a specifier. Code which relied on the old
+  precision to truncate a number prints all its digits now.
+- `strnlen` read one byte past `maxlen`.
+- `F16_cos` and `F32_cos` were wrong above 421 degrees.
+- `M3D_combineTransform`, `M3D_combineTranslationLeft` and `...Right` kept the
+  result marked to be rebuilt, so its next use replaced the combination.
+- `setRandomSeed` with 8 of the 65536 seeds left `random` on 0 or on a series of
+  7 values. Those seeds now give the default series.
+- The `qsort_*` functions could use more stack than there is, for example with
+  600 values in reverse order.
+- `allocateBitmap`, `allocateTileSet`, `allocateTileMap`, `allocateImage`,
+  `allocateMap` and the `Ex` forms kept only the low 16 bits of a size over
+  64 KB. They now return `NULL`.
+- Size: 24 bytes in the fixtures which unpack resources.
+- Tests: the `routines` emulator case. Not verified on hardware.
+
 ## Fixes to the memory allocator and object pools
 
 Found in the review of stage 1 (see [review-plan.md](review-plan.md)). All three
