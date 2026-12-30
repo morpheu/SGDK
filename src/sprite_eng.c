@@ -1802,6 +1802,8 @@ NO_INLINE void SPR_update()
         vdpSprite--;
         // mark as end
         vdpSprite->link = 0;
+        // do not write after the last entry of the table in VRAM
+        if (vdpSpriteInd > (screenWidth >> 2)) vdpSpriteInd = screenWidth >> 2;
         // send sprites to VRAM using DMA queue
         DMA_queueDmaFast(DMA_VRAM, vdpSpriteCache, VDP_SPRITE_TABLE, vdpSpriteInd * (sizeof(VDPSprite) / 2), 2);
     }

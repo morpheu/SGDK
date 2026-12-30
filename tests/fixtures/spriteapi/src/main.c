@@ -159,11 +159,34 @@ static void testVRAMTileIndex(void)
     check(SPR_getFreeVRAM() == 0);
 }
 
+static void testSpriteTable(void)
+{
+    begin(400);
+    SPR_initEx(100);
+
+    /* 1 + (5 * 16) entries, one more than the table has */
+    check(SPR_addSprite(&def4, 0, 0, 0) != NULL);
+    for (u16 i = 0; i < 5; i++)
+        check(SPR_addSprite(&def16, 0, i * 8, 0) != NULL);
+
+    /* the word after the last entry which the screen mode has */
+    const u16 end = VDP_SPRITE_TABLE + ((screenWidth / 4) * 8);
+
+    for (u16 i = 0; i < 4; i++)
+        writeVRAM(end + (i * 2), 0x5A5A);
+    update(2);
+    for (u16 i = 0; i < 4; i++)
+        check(readVRAM(end + (i * 2)) == 0x5A5A);
+    /* and the last entry was sent */
+    check(readVRAM(end - 8) == 0x80 + (4 * 8));
+}
+
 int main(bool hardReset)
 {
     testFlags();
     testSetDefinition();
     testVRAMTileIndex();
+    testSpriteTable();
     SPR_end();
     fixtureDone = 1;
 
