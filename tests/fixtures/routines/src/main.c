@@ -5,7 +5,7 @@
  * Each group has a base number. fixtureFirstFailure is the number of the first
  * check which failed, and fixtureChecks the number of checks which ran.
  */
-#include <genesis.h>
+#include "checks.h"
 
 volatile u32 fixtureFrames;
 volatile u16 fixtureDone;
@@ -16,13 +16,13 @@ volatile u16 fixtureFirstFailure;
 static u16 group;
 static u16 item;
 
-static void begin(u16 base)
+void begin(u16 base)
 {
     group = base;
     item = 0;
 }
 
-static void check(bool ok)
+void check(bool ok)
 {
     fixtureChecks++;
     if (!ok)
@@ -37,7 +37,7 @@ static void check(bool ok)
 /* pseudo random values which do not come from the library */
 static u32 state = 0x2545F491;
 
-static u32 value32(void)
+u32 value32(void)
 {
     state ^= state << 13;
     state ^= state >> 17;
@@ -354,6 +354,7 @@ int main(bool hardReset)
     strings();
     arithmetic();
     sorting();
+    heapChecks();
     fixtureDone = TRUE;
 
     while (TRUE)
