@@ -129,6 +129,7 @@ void PSG_setToneLow(u8 channel, u8 value);
  *      Frequency value to set in Hz (0-4095).
  *
  * Set frequency for the specified PSG channel.<br>
+ * The lowest tone is about 110 Hz, a lower frequency gives this one.<br>
  * This method actually converts the specified frequency value in PSG tone value.
  */
 void PSG_setFrequency(u8 channel, u16 value);

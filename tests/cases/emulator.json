@@ -282,6 +282,25 @@
       }
     }
   },
+  "psgtone": {
+    "fixture": "soundapi",
+    "checkpoints": [
+      1200,
+      1260
+    ],
+    "expect": {
+      "counter_advance": 60,
+      "audio": [
+        {
+          "frames": [
+            30,
+            90
+          ],
+          "hz": 109.3
+        }
+      ]
+    }
+  },
   "system": {
     "fixture": "system",
     "checkpoints": [300, 360],

@@ -67,6 +67,8 @@ void PSG_setFrequency(u8 channel, u16 value)
         // frequency to tone conversion
         if (IS_PAL_SYSTEM) data = 3546893 / (value * 32);
         else data = 3579545 / (value * 32);
+        // the tone has 10 bits, lower frequencies would wrap to high ones
+        if (data > 1023) data = 1023;
     }
     else data = 0;
 
