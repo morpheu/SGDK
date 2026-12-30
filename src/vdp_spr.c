@@ -54,7 +54,7 @@ s16 VDP_allocateSprites(u16 num)
     s16 maxInd;
 
     // enough sprite remaining ?
-    if ((free - allocStack) < num)
+    if ((num == 0) || ((free - allocStack) < num))
     {
 #if (LIB_LOG_LEVEL >= LOG_LEVEL_ERROR)
         KLog_U2("VDP_allocateSprites(", num, ") failed: no enough free VDP Sprite - remaining = ", VDP_getAvailableSprites());
@@ -104,6 +104,8 @@ void VDP_releaseSprites(u16 index, u16 num)
 {
     VDPSprite* spr;
     u16 remaining;
+
+    if (num == 0) return;
 
     spr = &vdpSpriteCache[index];
     // release sprite

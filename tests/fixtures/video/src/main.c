@@ -404,6 +404,11 @@ static void sprites(void)
     check(VDP_allocateSprites(SAT_MAX_SIZE - 2) == -1);
     check(VDP_getAvailableSprites() == SAT_MAX_SIZE - 3);
 
+    /* no sprite asked or released */
+    check(VDP_allocateSprites(0) == -1);
+    check(VDP_getAvailableSprites() == SAT_MAX_SIZE - 3);
+    VDP_releaseSprites(b, 0);
+    check(VDP_getAvailableSprites() == SAT_MAX_SIZE - 3);
     VDP_resetSprites();
 }
 
@@ -413,7 +418,7 @@ static void fades(void)
     static const u16 frames[] =
     {
         1, 2, 7, 30, 60, 127, 128,
-        129, 200, 300, 600, 1000, 1024
+        129, 200, 300, 600, 1000, 2000
     };
     static u16 from[16], to[16];
 
