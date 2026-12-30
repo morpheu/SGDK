@@ -34,26 +34,6 @@ updated upstream. They do not include the changes in
 [differences.md](differences.md). Windows users of this fork have to rebuild the
 library with `build_lib.bat`. The tests always build it from source.
 
-## XGM_stopPlay does not always stop the music
-
-Observed with the `soundxgm` fixture in Genesis Plus GX, on 2026-12-30.
-
-- The tune is `tests/fixtures/sounddata/tone.vgm`: one PSG note, then 60 frames
-  without commands, looping. It starts at frame 60.
-- After `XGM_stopPlay` at frame 180 the note keeps playing. The driver no longer
-  consumes commands: the play command of the stop sequence stays pending, the
-  number of pending frames grows every VBlank and the driver's read address stays
-  inside `stop_xgm`.
-- With the stop at frame 181, `XGM_isPlaying` is false and the note also keeps
-  playing. With the stop at frame 195 the note stops.
-- A real song (`sample/snd/sound-test/res/sor2.xgm`) stopped at all three frames.
-- The SDK built from upstream `d63c5bd2` also keeps playing with the stop at
-  frame 180. SGDK 2.11 stops, about one second later.
-- Not known: the cause, whether songs used by games are affected, and what real
-  hardware does.
-- To reproduce: add a last audio window with `"silent": true` to the `soundxgm`
-  case in `tests/cases/emulator.json`.
-
 ## Mega Space Manbow: comparison of 2026-12-30
 
 Game commit `be1520f`, fork at `36971bd9`, `test-manbow`, Genesis Plus GX.
@@ -207,3 +187,17 @@ The following come from reading the code and were not reproduced:
 - The blit in the H interrupt moves the VDP address while the main code may be
   writing to the VDP, `BMP_drawText` for instance.
 - `BMP_drawPolygon` with 1 or 2 points reads past them.
+
+## Z80 drivers: observed in the stage 8 review, not changed
+
+- `SND_PCM_stopPlay` writes the address and length which the driver is updating,
+  so the write can be lost: the sample then plays to its end, while
+  `SND_PCM_isPlaying` says it stopped. Reproduced in Genesis Plus GX with a probe
+  not kept in the tests: 2 of 2000 stops of a looping sample at 32 kHz. DPCM2 and
+  PCM4 have the same structure and were not probed. Writing again after the driver
+  had time to run, or a stop command in the drivers, would avoid it.
+- Not reproduced: `XGM2_pause` right after `XGM2_play`, before the driver read the
+  command, is ignored when nothing was playing, and drops the new track when
+  another was.
+- The mixing loops of the drivers and most of the XGM2 command handlers were not
+  reviewed line by line.

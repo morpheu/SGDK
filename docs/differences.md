@@ -295,3 +295,15 @@ All of them are also upstream. Found by the code review, stage 7.
 - `BMP_drawBitmapScaled` and `BMP_scale` divided by zero for a destination narrower
   than 2 pixels or with no height.
 - Tests: the `bmpapi` emulator case.
+
+## Z80 driver fixes
+
+All of them are also upstream. Found by the code review, stage 8.
+
+- XGM: `XGM_stopPlay` or `XGM_startPlay` around the loop point of the music playing
+  could leave the Z80 running data as code. The stop was lost, a note kept playing,
+  or the driver hung or restarted. The loop now uses the address of the music
+  playing, not the one of the next `play` command.
+- PCM, DPCM2 and PCM4: `stopPlay` right after `startPlay`, before the driver had
+  read it, was ignored and the sample played. It now cancels the pending play.
+- Tests: the `xgmstop` and `pcmstop` emulator cases.

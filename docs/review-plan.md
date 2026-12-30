@@ -227,3 +227,17 @@ drawing 120 polygons and testing their outline and inside.
 | `BMP_clipLine` may not end for some lines | none | rejected: none of 2 million simulated lines |
 | `BMP_drawLine`, `BMP_drawPolygon` | none | no difference found |
 | Flip race, scaled images out of the screen, allocation, blit in the interrupt | low | recorded in [findings.md](findings.md) |
+
+### Stage 8: Z80 drivers
+
+The review covered what the 68000 and the drivers share: commands, parameters and
+start and stop of each driver, and the XGM frame preparation. The cycle counted
+mixing loops and most XGM2 command handlers were not read line by line. The
+drivers were traced in Genesis Plus GX; audio on real hardware was not measured.
+
+| Finding | Severity | Result |
+| --- | --- | --- |
+| XGM stop or play near the loop point runs data as code | high | fixed |
+| PCM, DPCM2 and PCM4 `stopPlay` ignored right after `startPlay` | medium | fixed |
+| `stopPlay` of the PCM drivers can lose its write | low | recorded in [findings.md](findings.md) |
+| `XGM2_pause` right after `XGM2_play` | low | recorded in [findings.md](findings.md) |
