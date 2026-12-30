@@ -70,7 +70,10 @@ s8 strcmp(const char *str1, const char *str2)
         p2++;
     }
 
-    return *p1 - *p2;
+    // the difference of two bytes does not fit in the s8 result
+    const s16 result = *p1 - *p2;
+
+    return clamp(result, -128, 127);
 }
 
 char* strcpy(char *to, const char *from)
@@ -536,6 +539,10 @@ repeat:
 
         switch (*fmt)
         {
+        case '%':
+            *str++ = '%';
+            continue;
+
         case 'c':
             if (!left_align)
                 while(--field_width > 0)

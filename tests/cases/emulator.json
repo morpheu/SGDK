@@ -229,6 +229,12 @@
       "memory": { "first": {"fixtureDriver": 5, "fixturePlaying": 1},
                   "last": {"fixtureDriver": 5, "fixturePlaying": 0} } }
   },
+  "routines": {
+    "fixture": "routines",
+    "checkpoints": [900, 960],
+    "expect": { "counter_advance": 60,
+      "memory": { "last": { "fixtureDone": 1, "fixtureChecks": 6928, "fixtureFailures": 0, "fixtureFirstFailure": 0 } } }
+  },
   "text": {
     "fixture": "text",
     "checkpoints": [120, 180],

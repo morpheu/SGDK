@@ -3,6 +3,15 @@
 Changes to the SDK since upstream `d63c5bd2`. Tests, documentation and CI are
 not listed.
 
+## Routine fixes
+
+Found by the `routines` fixture. They are also present upstream.
+
+- `getLog2` returned 16 for every value from 131072 up.
+- `strcmp` and `memcmp` could return the wrong sign when the first different
+  bytes differ by 128 or more. The result is now limited to the range of `s8`.
+- `sprintf` wrote nothing for `%%`.
+
 ## Strided DMA across a 128 KiB source boundary
 
 `DMA_doDma` and `DMA_queueDma` split a transfer whose source crosses a 128 KiB

@@ -259,8 +259,8 @@ u16 getLog2(u32 value)
     result = 0;
     if (value > 0xFFFF) result = 16;
 
-    // keep only low 16 bit
-    v = value;
+    // keep the 16 bits which contain the highest bit set
+    v = (value > 0xFFFF)?(value >> 16):value;
 
     if (v >= 0x0100)
     {

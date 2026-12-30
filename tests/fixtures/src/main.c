@@ -39,6 +39,7 @@ volatile u16 fixtureCompression;    /* how the drawn tiles were stored */
 volatile u16 fixtureCompression;    /* how the level data was stored */
 volatile u16 fixtureCameraX;
 
+#ifndef FIXTURE_MAPJUMP
 /* 40 frames right and down, 24 left and up, 16 right and up, 16 left and down:
  * every direction, at most 8 pixels a frame, ending at the camera position. */
 static void cameraAt(u16 step, u16 *x, u16 *y)
@@ -61,6 +62,7 @@ static void cameraAt(u16 step, u16 *x, u16 *y)
     *x = px;
     *y = py;
 }
+#endif
 #endif
 
 #ifdef FIXTURE_DMA
