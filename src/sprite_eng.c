@@ -874,8 +874,25 @@ NO_INLINE bool SPR_setDefinition(Sprite* sprite, const SpriteDefinition* spriteD
 
         // allocate VRAM
         const s16 ind = VRAM_alloc(&vram, newNumTile);
-        // not enough --> return error
-        if (ind < 0) return FALSE;
+        // not enough --> restore the previous state and return error
+        if (ind < 0)
+        {
+            // cannot fail, the block just released is large enough
+            const u16 prevInd = VRAM_alloc(&vram, sprite->definition->maxNumTile);
+
+            // placed somewhere else ? --> need to upload tiles again
+            if (prevInd != (sprite->attribut & TILE_INDEX_MASK))
+            {
+                sprite->attribut = (sprite->attribut & TILE_ATTR_MASK) | prevInd;
+                if (status & SPR_FLAG_AUTO_TILE_UPLOAD)
+                    sprite->status = status | NEED_TILES_UPLOAD;
+            }
+
+            usedVDPSprite -= spriteDef->maxNumSprite;
+            usedVDPSprite += sprite->definition->maxNumSprite;
+
+            return FALSE;
+        }
 
         // preserve the attributes and just overwrite VRAM index (set frame will rebuild everything)
         sprite->attribut = (sprite->attribut & TILE_ATTR_MASK) | ind;

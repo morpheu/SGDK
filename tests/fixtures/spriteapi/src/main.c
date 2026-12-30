@@ -119,9 +119,33 @@ static void testFlags(void)
     check(s->frameInd == 1);
 }
 
+static void testSetDefinition(void)
+{
+    begin(200);
+    SPR_initEx(16);
+
+    Sprite* s = SPR_addSprite(&def4, 0, 0, 0);
+    Sprite* other = SPR_addSprite(&def4, 0, 0, 0);
+    const u16 used = SPR_getUsedVDPSprite();
+    const u16 freeTiles = SPR_getFreeVRAM();
+
+    /* 12 tiles do not fit next to the other sprite */
+    check(!SPR_setDefinition(s, &def12));
+    check(s->definition == &def4);
+    check(SPR_getUsedVDPSprite() == used);
+    check(SPR_getFreeVRAM() == freeTiles);
+
+    /* two more sprites fill the region, there is no place for another one */
+    Sprite* third = SPR_addSprite(&def4, 0, 0, 0);
+    Sprite* fourth = SPR_addSprite(&def4, 0, 0, 0);
+    check(fourth != NULL);
+    check(SPR_addSprite(&def4, 0, 0, 0) == NULL);
+}
+
 int main(bool hardReset)
 {
     testFlags();
+    testSetDefinition();
     SPR_end();
     fixtureDone = 1;
 
