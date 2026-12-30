@@ -1,11 +1,12 @@
 
 #include "asm_mac.i"
+#include "sram.h"
 
 // extern u16 SRAM_readWord(u32 offset);
 func SRAM_readWord
     move.l  4(%sp),%d1
     add.l   %d1,%d1
-    lea     0x200001,%a0
+    lea     SRAM_BASE,%a0
     lea     (%a0,%d1.l),%a0
     moveq   #0,%d0
     movep.w 0(%a0),%d0
@@ -15,7 +16,7 @@ func SRAM_readWord
 func SRAM_readLong
     move.l  4(%sp),%d1
     add.l   %d1,%d1
-    lea     0x200001,%a0
+    lea     SRAM_BASE,%a0
     lea     (%a0,%d1.l),%a0
     movep.l 0(%a0),%d0
     rts
@@ -25,7 +26,7 @@ func SRAM_writeWord
     move.l  4(%sp),%d1
     add.l   %d1,%d1
     move.l  8(%sp),%d0              // values on stack are always long
-    lea     0x200001,%a0
+    lea     SRAM_BASE,%a0
     lea     (%a0,%d1.l),%a0
     movep.w %d0,0(%a0)
     rts
@@ -35,7 +36,7 @@ func SRAM_writeLong
     move.l  4(%sp),%d1
     add.l   %d1,%d1
     move.l  8(%sp),%d0              // values on stack are always long
-    lea     0x200001,%a0
+    lea     SRAM_BASE,%a0
     lea     (%a0,%d1.l),%a0
     movep.l %d0,0(%a0)
     rts

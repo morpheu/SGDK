@@ -25,11 +25,15 @@
 #define _SRAM_H_
 
 
+#ifndef __ASSEMBLER__
 #include "mapper.h"
+#endif
 
 
 #define SRAM_CONTROL    MAPPER_BASE
 #define SRAM_BASE       0x200001
+
+#ifndef __ASSEMBLER__
 
 
 /**
@@ -105,6 +109,8 @@ void SRAM_writeWord(u32 offset, u16 val);
  *      Value wto write.
  */
 void SRAM_writeLong(u32 offset, u32 val);
+
+#endif // __ASSEMBLER__
 
 
 #endif // _SRAM_H_
