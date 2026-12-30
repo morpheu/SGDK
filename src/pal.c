@@ -194,6 +194,8 @@ static s16 fadeB[64];
 static s16 fadeSR[64];
 static s16 fadeSG[64];
 static s16 fadeSB[64];
+// colors of the last step of a fade: the truncated steps do not always reach them
+static u16 fadeTarget[64];
 
 static u16 fadeInd;
 static u16 fadeSize;
@@ -308,6 +310,7 @@ NO_INLINE bool PAL_initFade(u16 fromCol, u16 toCol, const u16* palSrc, const u16
     s16 *stepR = fadeSR;
     s16 *stepG = fadeSG;
     s16 *stepB = fadeSB;
+    u16 *target = fadeTarget;
 
     while(len--)
     {
@@ -321,6 +324,8 @@ NO_INLINE bool PAL_initFade(u16 fromCol, u16 toCol, const u16* palSrc, const u16
         *palB++ = BS + PALETTEFADE_ROUND_VAL;
 
         const u16 d = *dst++;
+        *target++ = d & VDPPALETTE_COLORMASK;
+
         const s16 RD = ((d & VDPPALETTE_REDMASK) >> VDPPALETTE_REDSFT) << PALETTEFADE_FRACBITS;
         const s16 GD = ((d & VDPPALETTE_GREENMASK) >> VDPPALETTE_GREENSFT) << PALETTEFADE_FRACBITS;
         const s16 BD = ((d & VDPPALETTE_BLUEMASK) >> VDPPALETTE_BLUESFT) << PALETTEFADE_FRACBITS;
@@ -373,6 +378,13 @@ NO_INLINE bool PAL_doFadeStep(void)
     }
 
     // schedule palette transfer on next vblank
+    // last step: use the destination colors (a loop, so a game without fades does not link it)
+    if (fadeCounter == 1)
+    {
+        for (u16 c = 0; c < fadeSize; c++)
+            fadeCurrentPal[c] = fadeTarget[c];
+    }
+
     PAL_setColors(fadeInd, fadeCurrentPal, fadeSize, DMA_QUEUE);
 
     return (--fadeCounter > 0);

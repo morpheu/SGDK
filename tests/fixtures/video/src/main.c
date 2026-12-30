@@ -413,6 +413,7 @@ static void fades(void)
     static const u16 frames[] =
     {
         1, 2, 7, 30, 60, 127, 128,
+        129, 200, 300, 600, 1000, 1024
     };
     static u16 from[16], to[16];
 
