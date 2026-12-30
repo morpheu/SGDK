@@ -208,7 +208,7 @@ def main() -> int:
         result["cases"] = {}
         try:
             for name, case in cases.items():
-                rom = build / case["fixture"] / "rom.bin"
+                rom = emulator.case_rom(name, case, build)
                 last = case["checkpoints"][-1]
                 reference = emulator.WORK / "cases" / name / f"frame_{last}.ppm"
                 if not (rom.exists() and reference.exists()):

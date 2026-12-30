@@ -29,7 +29,7 @@ WORK = sdk.OUT / "emulator"
 CASES = sdk.ROOT / "tests" / "cases" / "emulator.json"
 # "hang" never waits for VBlank. It proves that a stuck ROM is reported.
 FIXTURES = {"minimal": "", "text": "FIXTURE_TEXT", "input": "FIXTURE_INPUT",
-            "font": "FIXTURE_FONT", "routines": "", "resources": "", "video": "",
+            "font": "FIXTURE_FONT", "routines": "", "resources": "", "video": "", "system": "",
             "soundpsg": "FIXTURE_SOUND=1", "soundpcm": "FIXTURE_SOUND=2", "sounddpcm2": "FIXTURE_SOUND=3", "soundpcm4": "FIXTURE_SOUND=4", "soundxgm": "FIXTURE_SOUND=5", "soundxgm2": "FIXTURE_SOUND=6", "soundxgm2pcm": "FIXTURE_SOUND=7",
             "mapjump": "FIXTURE_MAPJUMP", "mapscroll": "FIXTURE_MAP",
             "maplz4w": "FIXTURE_MAP", "mapaplib": "FIXTURE_MAP", "joypads": "FIXTURE_JOYPADS", "nodevices": "FIXTURE_JOYPADS",
@@ -197,6 +197,19 @@ def screen_hash(path: Path) -> str:
     return hashlib.sha256(f"{width}x{height}\n".encode() + pixels).hexdigest()
 
 
+def case_rom(name: str, case: dict, build: Path) -> Path:
+    """The ROM of a case. With "corrupt", a copy with the byte at that offset changed."""
+    rom = build / case["fixture"] / "rom.bin"
+    if "corrupt" not in case:
+        return rom
+    data = bytearray(rom.read_bytes())
+    data[case["corrupt"]] ^= 0x5A
+    copy = WORK / "corrupt" / name / "rom.bin"
+    copy.parent.mkdir(parents=True, exist_ok=True)
+    copy.write_bytes(data)
+    return copy
+
+
 def run_case(name: str, case: dict, harness: Path, core: Path, build: Path) -> dict:
     output = WORK / "cases" / name
     shutil.rmtree(output, ignore_errors=True)
@@ -206,7 +219,8 @@ def run_case(name: str, case: dict, harness: Path, core: Path, build: Path) -> d
     windows = case["expect"].get("audio", [])
     script = ",".join([f"dump@{first}", f"dump@{last}", *(["audio"] if windows else []),
                        *case.get("input", [])])
-    command = [str(harness), str(core), str(fixture / "rom.bin"), str(last), script, str(output)]
+    command = [str(harness), str(core), str(case_rom(name, case, build)), str(last), script,
+               str(output)]
     result = {"fixture": case["fixture"], "checkpoints": [first, last],
               "artifacts": str(output), "replay": shlex.join(command)}
     try:
