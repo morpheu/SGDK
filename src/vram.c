@@ -80,22 +80,27 @@ u16 VRAM_getLargestFreeBlock(VRAMRegion *region)
 {
     u16* b;
     u16 bsize;
+    u16 csize;
     u16 res;
 
     b = region->vram;
+    csize = 0;
     res = 0;
 
     while ((bsize = *b))
     {
-        // memory block used ? --> just pass to next block
-        if (bsize & USED_MASK) b += bsize & SIZE_MASK;
+        if (bsize & USED_MASK)
+        {
+            csize = 0;
+            b += bsize & SIZE_MASK;
+        }
         else
         {
-            // block free --> check against largest block
-            if (bsize > res)
-                res = bsize;
+            // free blocks next to each other are merged by the next allocation
+            csize += bsize;
+            if (csize > res)
+                res = csize;
 
-            // pass to next block
             b += bsize;
         }
     }

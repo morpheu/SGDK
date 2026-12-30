@@ -358,6 +358,15 @@ static void regions(void)
             count += used[i];
         check(VRAM_getAllocated(&region) == count);
         check(VRAM_getFree(&region) == REGION_SIZE - count);
+
+        u16 run = 0, largest = 0;
+        for (u16 i = 0; i < REGION_SIZE; i++)
+        {
+            run = used[i] ? 0 : run + 1;
+            if (run > largest)
+                largest = run;
+        }
+        check(VRAM_getLargestFreeBlock(&region) == largest);
     }
 
     begin(8500);
