@@ -261,3 +261,25 @@ All of them are also upstream. Found by the code review, stage 5.
   it. They leave it as it was, except on the call which loads the driver.
 - `PSG_setFrequency` under 110 Hz wrapped to a high tone. It gives the lowest one.
 - Tests: the `soundapi` and `psgtone` emulator cases.
+
+## Sprite and map fixes
+
+All of them are also upstream. Found by the code review, stage 6.
+
+- `SPR_addSpriteEx` ignored `SPR_FLAG_DISABLE_ANIMATION_LOOP`. A project which
+  passes it now gets an animation which stops on its last frame.
+- `SPR_setDefinition` which could not allocate VRAM had already released the
+  tiles of the sprite and counted the sprites of the new definition. The sprite
+  now stays as it was. Its tiles can move, and are then uploaded again.
+- `SPR_setVRAMTileIndex(sprite, -1)` which could not allocate VRAM left the sprite
+  marked as automatic, so releasing it freed tiles which were not its own.
+- `SPR_update` with more hardware sprites than the screen mode has wrote after the
+  sprite table in VRAM.
+- A tile upload which could not be queued was dropped. It is tried again on the
+  next update.
+- On a plane 32 tiles wide, `MAP_scrollTo` wrote past its transfer buffer and drew
+  columns over visible ones.
+- In release builds, `MAP_scrollTo` with a full transfer buffer copied from address
+  0 to the plane.
+- Tests: the `spriteapi` and `mapapi` emulator cases.
+- Size: 36 bytes more in the `sprite` fixture, all in `SPR_update`.

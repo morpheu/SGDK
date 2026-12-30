@@ -192,3 +192,23 @@ The `XGM_stopPlay` problem of [findings.md](findings.md) is left to stage 8.
 
 The cases of `test-mister`, `soundapi` among them, passed on a MiSTer
 (MegaDrive_20260603 core). The PSG tone was only measured in the emulator.
+
+### Stage 6: sprites and maps
+
+Read `sprite_eng.c`, `sprite_eng.h`, `map.c` and `map.h`. Not read:
+`sprite_eng_legacy`.
+
+| Finding | Severity | Result |
+| --- | --- | --- |
+| `MAP_scrollTo` overflows its buffer and corrupts a plane 32 tiles wide | high | fixed |
+| Failed `SPR_setDefinition` leaves released tiles in use | high | fixed |
+| Failed `SPR_setVRAMTileIndex` leads to the release of other tiles | high | fixed |
+| `SPR_FLAG_DISABLE_ANIMATION_LOOP` ignored when the sprite is added | medium | fixed |
+| `SPR_update` writes after the sprite table in VRAM | low | fixed |
+| Tile upload dropped when it cannot be queued | low | fixed |
+| `MAP_scrollTo` copies from address 0 when the buffer is full | low | fixed |
+| `SPR_setAutoAnimation` before the first update reads a null frame | none | rejected: the byte read, at address 1, is 0 |
+| Sprite limit, tall sprites, callbacks, maps of other sizes | low | recorded in [findings.md](findings.md) |
+
+The `sprites` and `large scroll` scenes of the benchmark did not change. The
+frame time under load was not measured apart from them.

@@ -174,3 +174,19 @@ The following come from reading the code and were not reproduced:
 - `XGM_stopPlay`, `XGM_loadDriver` and the other XGM functions release a bus held
   by the caller on the call which loads the driver.
 - `XGM_getCPULoad` can return a negative load, which spoils its upper half.
+
+## Sprites and maps: observed in the stage 6 review, not changed
+
+The following come from reading the code and were not reproduced:
+
+- With `SPR_enableVDPSpriteChecking`, `SPR_addSpriteEx` and `SPR_setDefinition`
+  refuse the last hardware sprite: 79 can be used in H40, not 80.
+- The `AUTO_SLOW` visibility of a sprite taller than the screen takes it as
+  visible below the screen too. Far enough below, the 9 bit position wraps.
+- A frame change callback which changes the depth of a sprite, or adds one,
+  changes the list while `SPR_update` goes through it.
+- `SPR_isVisible(sprite, TRUE)` does not apply a new frame when the position did
+  not change.
+- A map whose size is not a power of 2 reads past `blockRowOffsets` when scrolled
+  to its bottom edge.
+- A column or row which `MAP_scrollTo` could not prepare is not drawn later.
