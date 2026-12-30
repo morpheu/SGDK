@@ -116,7 +116,7 @@ _VINT:
         bra.s   unlock          /* If lock == 0, supervisor task is not locked */
 
 1:
-        bcs.s   no_user_task    /* If lock < 0, super is locked with infinite wait */
+        bmi.s   no_user_task    /* If lock < 0, super is locked with infinite wait */
         subq.w  #1, task_lock   /* Locked with wait, subtract 1 to the frame count */
         bne.s   no_user_task    /* And do not unlock if we did not reach 0 */
         move.w  #1, -(%sp)      /* TSK_superPend() will return 1 */

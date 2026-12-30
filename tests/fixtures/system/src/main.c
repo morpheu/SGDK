@@ -117,6 +117,7 @@ static void tasks(void)
     command = LOOK_AT_LOCK;
     timeout = TSK_superPend(TSK_PEND_FOREVER);
     check(!timeout);
+    check(lockSeen == TSK_PEND_FOREVER);
 
     TSK_stop();
 }

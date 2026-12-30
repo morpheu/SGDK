@@ -245,7 +245,7 @@
     "fixture": "system",
     "checkpoints": [300, 360],
     "expect": { "counter_advance": 60,
-      "memory": { "last": { "fixtureDone": 1, "fixtureChecks": 45, "fixtureFailures": 0, "fixtureFirstFailure": 0 } } }
+      "memory": { "last": { "fixtureDone": 1, "fixtureChecks": 46, "fixtureFailures": 0, "fixtureFirstFailure": 0 } } }
   },
   "resources": {
     "fixture": "resources",
