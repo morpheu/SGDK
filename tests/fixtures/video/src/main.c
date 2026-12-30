@@ -401,6 +401,10 @@ static void sprites(void)
     check(chain(b, seen) == 3);
     VDP_releaseSprites(a, 5);
     check(VDP_getAvailableSprites() == SAT_MAX_SIZE - 3);
+    check(VDP_refreshHighestAllocatedSpriteIndex() == 7);
+    VDP_releaseSprites(b, 3);
+    check(VDP_refreshHighestAllocatedSpriteIndex() == -1);
+    VDP_allocateSprites(3);
     check(VDP_allocateSprites(SAT_MAX_SIZE - 2) == -1);
     check(VDP_getAvailableSprites() == SAT_MAX_SIZE - 3);
 

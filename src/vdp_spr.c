@@ -131,19 +131,15 @@ u16 VDP_getAvailableSprites()
 
 s16 VDP_refreshHighestAllocatedSpriteIndex()
 {
-    s16 res = -1;
-    VDPSprite **top = &allocStack[SAT_MAX_SIZE];
+    u8 available[SAT_MAX_SIZE];
+    VDPSprite **top = free;
+    s16 res = SAT_MAX_SIZE - 1;
 
-    while(top > free)
-    {
-        VDPSprite* curSpr = *--top;
-        s16 ind = curSpr - vdpSpriteCache;
+    // the stack holds the sprites which are not allocated
+    memset(available, FALSE, sizeof(available));
+    while(top > allocStack) available[*--top - vdpSpriteCache] = TRUE;
+    while((res >= 0) && available[res]) res--;
 
-        // keep trace of highest index
-        if (ind > res) res = ind;
-    }
-
-    // update maximum index
     highestVDPSpriteIndex = res;
 
     return res;
