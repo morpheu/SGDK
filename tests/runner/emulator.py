@@ -29,7 +29,7 @@ WORK = sdk.OUT / "emulator"
 CASES = sdk.ROOT / "tests" / "cases" / "emulator.json"
 # "hang" never waits for VBlank. It proves that a stuck ROM is reported.
 FIXTURES = {"minimal": "", "text": "FIXTURE_TEXT", "input": "FIXTURE_INPUT",
-            "font": "FIXTURE_FONT", "routines": "", "resources": "",
+            "font": "FIXTURE_FONT", "routines": "", "resources": "", "video": "",
             "soundpsg": "FIXTURE_SOUND=1", "soundpcm": "FIXTURE_SOUND=2", "sounddpcm2": "FIXTURE_SOUND=3", "soundpcm4": "FIXTURE_SOUND=4", "soundxgm": "FIXTURE_SOUND=5", "soundxgm2": "FIXTURE_SOUND=6", "soundxgm2pcm": "FIXTURE_SOUND=7",
             "mapjump": "FIXTURE_MAPJUMP", "mapscroll": "FIXTURE_MAP",
             "maplz4w": "FIXTURE_MAP", "mapaplib": "FIXTURE_MAP", "joypads": "FIXTURE_JOYPADS", "nodevices": "FIXTURE_JOYPADS",
