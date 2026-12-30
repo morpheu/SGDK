@@ -40,7 +40,7 @@ FIXTURES = {"minimal": "", "text": "FIXTURE_TEXT", "input": "FIXTURE_INPUT",
             "dmaboundary": "", "plainlink": "",
             "addresserror": "FIXTURE_CRASH=1", "illegal": "FIXTURE_CRASH=2", "zerodivide": "FIXTURE_CRASH=3",
             "fullscreenerror": "FIXTURE_CRASH=1", "debugerror": "FIXTURE_CRASH=1", "hang": "FIXTURE_HANG",
-            "xgmstop": ""}
+            "xgmstop": "", "pcmstop": ""}
 TIMEOUT_SECONDS = 60
 SILENCE_RMS = 50             # of 16 bit samples
 FREQUENCY_TOLERANCE = 0.02

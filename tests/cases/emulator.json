@@ -332,6 +332,13 @@
       "memory": { "last": {"fixtureDone": 1, "fixtureChecks": 25, "fixtureFailures": 0,
                            "fixtureFirstFailure": 0} } }
   },
+  "pcmstop": {
+    "fixture": "pcmstop",
+    "checkpoints": [240, 300],
+    "expect": { "counter_advance": 60,
+      "memory": { "last": {"fixtureDone": 1, "fixtureChecks": 9, "fixtureFailures": 0,
+                           "fixtureFirstFailure": 0} } }
+  },
   "system": {
     "fixture": "system",
     "checkpoints": [300, 360],

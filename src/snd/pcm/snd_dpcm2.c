@@ -164,6 +164,10 @@ NO_INLINE void SND_DPCM2_stopPlay(const SoundPCMChannel channel)
     pb[2] = sizeof(smp_null_dpcm) >> 7;
     pb[3] = sizeof(smp_null_dpcm) >> 15;
 
+    // cancel a play command which the driver has not read yet
+    pb = (u8 *) Z80_DRV_COMMAND;
+    *pb &= ~(Z80_DRV_COM_PLAY << channel);
+
     // point to Z80 status
     pb = (u8 *) Z80_DRV_STATUS;
     // remove play and loop status
