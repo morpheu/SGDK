@@ -128,3 +128,17 @@ The following come from reading the code and were not reproduced:
 Observed in the emulator: `DMA_doVRamFill` with an odd destination or length does
 not fill exactly the bytes asked. This is the VDP, and the documentation now says
 so.
+
+## System: observed in the stage 3 review, not changed
+
+The following come from reading the code and were not reproduced:
+
+- `SYS_disableInts` and the other functions which write the status register
+  raise a privilege violation in a user task. `task.h` now says so.
+- `TSK_superPost` before the supervisor task calls `TSK_superPend` is lost: the
+  wait which follows overwrites it.
+- `SYS_doVBlankProcess` writes back the list of tasks it read before the DMA: a
+  fade started from an interrupt in between is forgotten.
+- `SYS_getCPULoad` is wrong for 8 frames after more than 255 frames without
+  `SYS_doVBlankProcess`, and above about 30 missed frames in 8.
+- `getTick` and `getSubTick` wrap after about 15 hours.

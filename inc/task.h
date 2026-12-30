@@ -14,7 +14,10 @@
  *   a) The user task calls TSK_superPend().
  *   b) The timeout specified in TSK_superPost() expires.
  *
- * For the scheduler to work, VBlank interrupts must be enabled.
+ * For the scheduler to work, VBlank interrupts must be enabled.<br>
+ * The user task runs in the user mode of the 68000: it must not change the
+ * interrupt mask (SYS_disableInts(), SYS_setInterruptMaskLevel() or any function
+ * which calls them) nor reset the system, this raises a privilege violation.
  *
  * These functions are implemented in task.s
  */
@@ -60,7 +63,7 @@ void TSK_userYield(void);
  *            TSK_PEND_FOREVER for an infinite wait, or a positive number
  *            (greater than 0) for a specific number of frames.
  *
- * \return false if task was awakened from user task, or true if timeout
+ * \return false if task was awakened from user task or if there is no user task, or true if timeout
  * occurred.
  */
 bool TSK_superPend(s16 wait);

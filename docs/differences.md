@@ -214,3 +214,23 @@ Size: these fixes add 64 to 76 bytes to every fixture, most of it in
 
 Tests: the `video` emulator case. It also passed on a MiSTer
 (MegaDrive_20260603 core), not on a console.
+
+## System fixes
+
+All of them are also upstream. Found by the code review, stage 3.
+
+- `TSK_superPend(TSK_PEND_FOREVER)` ended after 65535 frames, about 18 minutes,
+  and returned TRUE as a timeout. It now waits until the user task posts. A game
+  with its own copy of `sega.s` needs the same change (`bcs.s` to `bmi.s` in
+  `_VINT`).
+- `TSK_superPend` without a user task returned an undefined value. It returns
+  FALSE.
+- `SYS_computeChecksum` read 512 KB for each 512 KB of ROM or part of it. In a
+  smaller ROM it read mirrors, which cancel out, so `SYS_isChecksumOk` accepted a
+  corrupted ROM. Only the ROM image is read now. A project which appends data to
+  `rom.bin` before `sizebnd` writes the checksum would now get FALSE.
+- The word and long SRAM functions used `0x200001` whatever `SRAM_BASE` says.
+
+Tests: the `system` and `badchecksum` emulator cases. The `SRAM_BASE` change was
+checked in the built code, no test builds with another base.
+Size: 4 bytes more in every fixture.

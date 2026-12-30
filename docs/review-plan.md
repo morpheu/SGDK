@@ -138,3 +138,21 @@ assembly. Not read: `tab_cnv`, and the VInt code which calls these functions.
 The 21 cases of `test-mister`, `video` among them, passed on a MiSTer
 (MegaDrive_20260603 core). Nothing was tested on a console, and no VBlank timing
 of the changed paths was measured on hardware.
+
+### Stage 3: system
+
+Read `sys`, `task`, `timer`, `mapper`, `sram`, `boot/sega.s` and the release and
+legacy parts of `error_a.s`. Not read: the debugger blob of `error_a.s`,
+`rom_header`, `kdebug.s` and the arithmetic routines at the end of `sega.s`.
+
+| Finding | Severity | Result |
+| --- | --- | --- |
+| `SYS_isChecksumOk` accepts a corrupted ROM smaller than 512 KB | medium | fixed |
+| `TSK_superPend` for ever ends after 65535 frames | medium | fixed |
+| `TSK_superPend` without a user task returns an undefined value | low | fixed |
+| The word and long SRAM functions ignore `SRAM_BASE` | low | fixed |
+| A user task cannot change the interrupt mask | low | documented |
+| Lost posts, a race on the VBlank task list, CPU load and tick limits | low | recorded in [findings.md](findings.md) |
+
+The 23 cases of `test-mister` passed on a MiSTer (MegaDrive_20260603 core).
+Nothing was tested on a console.
