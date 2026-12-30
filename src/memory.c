@@ -364,6 +364,8 @@ NO_INLINE void* MEM_allocAt(u32 addr, u16 size)
 
                         // found a matching block --> stop here
                         found = best;
+                        // its size is set, don't store the whole size again
+                        bsize = 0;
                         break;
                     }
                 }
