@@ -160,6 +160,32 @@ It needs a local checkout of the private game with its generated data
   reading a difference of a few frames as a regression.
 - The numbers come from Genesis Plus GX, not from hardware.
 
+## MiSTer
+
+```sh
+make -f tests/Makefile test-mister                  # needs ssh root@mister
+make -f tests/Makefile test-mister MISTER=root@host
+```
+
+Local only, CI cannot reach the hardware. It runs the emulator checks, then loads
+each ROM in the standard MegaDrive core, takes a screenshot with the core's own
+command and compares it with the screen of Genesis Plus GX. **It replaces the
+running core** and leaves the MiSTer in the menu. It needs key login over SSH and
+writes only in `games/MegaDrive/sgdk-test`.
+
+- Cases with controller input or sound checks are not run.
+- Colours are compared by the 8 levels of the console, each side with its ramp.
+- A screen which keeps changing must equal one of 260 frames of the emulator.
+- Crash screens are only required to appear: the two cores report different
+  fault addresses for an address error.
+- The `routines`, `resources` and `dmaboundary` fixtures draw their results, so
+  that they can be read from the screen.
+
+Report: `tests/out/mister-report.json`, screens in `tests/out/mister`.
+
+If every case fails with `found []`, the MiSTer is not saving screenshots. This
+was seen once, after many runs, and a reboot fixed it; the cause is not known.
+
 ## Samples
 
 ```sh

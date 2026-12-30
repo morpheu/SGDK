@@ -125,6 +125,12 @@ int main(bool hardReset)
     image(&tilesAplib, &mapAplib, 4, 120);
     image(&tilesLz4w, &mapLz4w, 4, 130);
     binary();
+
+    char result[40];
+
+    sprintf(result, "CHECKS %u FAILED %u FIRST %u", fixtureChecks, fixtureFailures,
+            fixtureFirstFailure);
+    VDP_drawText(result, 2, 27);
     fixtureDone = TRUE;
 
     while (TRUE)

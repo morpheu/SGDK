@@ -33,7 +33,7 @@
 
 #include "libretro.h"
 
-#define MAX_ITEMS 256
+#define MAX_ITEMS 512
 #define MAX_WIDTH 1024
 
 static struct { unsigned first, last, player, device, id; } holds[MAX_ITEMS];

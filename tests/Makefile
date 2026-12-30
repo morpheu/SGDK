@@ -4,7 +4,7 @@
 PYTHON ?= python3
 platform = $(if $(PLATFORM),--platform $(PLATFORM))
 
-.PHONY: test test-host test-emulator regression size-report compare upstream-inventory samples benchmark test-manbow
+.PHONY: test test-host test-emulator regression size-report compare upstream-inventory samples benchmark test-manbow test-mister
 
 test: test-host
 	$(PYTHON) tests/runner/build.py $(platform)
@@ -34,6 +34,12 @@ benchmark:
 test-manbow:
 	$(if $(and $(BASE),$(MANBOW_DIR)),,$(error usage: make -f tests/Makefile test-manbow BASE=<commit> MANBOW_DIR=<path> [SELF=1]))
 	$(PYTHON) tests/runner/manbow.py --base $(BASE) --manbow $(MANBOW_DIR) $(if $(SELF),--self) $(if $(EXPECT_ZERO),--expect-zero) $(platform)
+
+# Local only: it needs a MiSTer reachable over SSH and replaces its running core.
+MISTER ?= root@mister
+
+test-mister: test-emulator
+	$(PYTHON) tests/runner/mister.py --host $(MISTER)
 
 upstream-inventory:
 	$(PYTHON) tests/runner/inventory.py

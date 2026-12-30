@@ -357,6 +357,12 @@ int main(bool hardReset)
     heapChecks();
     textChecks();
     extraChecks();
+
+    char result[40];
+
+    sprintf(result, "CHECKS %u FAILED %u FIRST %u", fixtureChecks, fixtureFailures,
+            fixtureFirstFailure);
+    VDP_drawText(result, 2, 12);
     fixtureDone = TRUE;
 
     while (TRUE)

@@ -62,7 +62,7 @@
     "checkpoints": [120, 180],
     "expect": {
       "counter_advance": 60,
-      "frame_sha256": "79b6fec8dff8cfedc65f3cf28c3702e4b16d0f43c703ed158ea7e04c8777da63",
+      "frame_sha256": "a7305d5419ba2e541005241587eb4eaf574e6a4871bdfff0ad9d62b7db4c49f3",
       "memory": {
         "last": {
           "dmaImmCross": 32,

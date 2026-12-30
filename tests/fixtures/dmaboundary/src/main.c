@@ -93,6 +93,18 @@ int main(bool hardReset)
     VDP_setEnable(FALSE);
     runTransfers();
     VDP_setAutoInc(2);
+
+    // on screen for runs where the RAM cannot be read; the transfers wrote over
+    // the font tiles
+    char result[40];
+
+    VDP_loadDefaultFont(CPU);
+    sprintf(result, "IMM %u %u %u %u %u %u", dmaImmCross, dmaImmStray, dmaImmStep2,
+            dmaImmInBank, dmaImmBankEnd, dmaImmKeep);
+    VDP_drawText(result, 2, 12);
+    sprintf(result, "QUEUE %u %u %u %u %u", dmaQueueCross, dmaQueueStray, dmaQueueStep2,
+            dmaQueueInBank, dmaQueueBankEnd);
+    VDP_drawText(result, 2, 14);
     VDP_setEnable(TRUE);
     SYS_enableInts();
 

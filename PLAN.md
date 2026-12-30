@@ -156,6 +156,11 @@ private asset or capture is written inside this repository.
 
 **Exit:** one unattended run on a pinned core produces a valid report.
 
+Status: `test-mister` compares screenshots with the emulator (see
+[docs/testing.md](docs/testing.md)). It has no on-screen run ID or checksum: the
+menu core is loaded before each ROM instead. On 2026-12-30 the 20 cases passed on
+MegaDrive_20260603.
+
 ### Phase 8: optimization
 
 Repeat for one change at a time: rank measured costs, reproduce, change, run
