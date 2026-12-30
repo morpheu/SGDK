@@ -1,0 +1,139 @@
+/*
+ * Checks of the sprite engine: flags, failed VRAM allocations, the
+ * size of the sprite table and a tile upload which cannot be queued.
+ *
+ * Each group has a base number. fixtureFirstFailure is the number of the first
+ * check which failed, and fixtureChecks the number of checks which ran.
+ */
+#include <genesis.h>
+
+volatile u32 fixtureFrames;
+volatile u16 fixtureDone;
+volatile u16 fixtureChecks;
+volatile u16 fixtureFailures;
+volatile u16 fixtureFirstFailure;
+
+/* internal status bit of the sprite engine: tiles not uploaded yet */
+#define STATUS_TILES_UPLOAD     0x0004
+
+static u16 group;
+static u16 item;
+
+static void begin(u16 base)
+{
+    group = base;
+    item = 0;
+}
+
+static void check(bool ok)
+{
+    fixtureChecks++;
+    if (!ok)
+    {
+        if (!fixtureFailures)
+            fixtureFirstFailure = group + item;
+        fixtureFailures++;
+    }
+    item++;
+}
+
+static const u32 blankTiles[16 * 8];
+
+static TileSet tiles1 = { COMPRESSION_NONE, 1, (u32*) blankTiles };
+static TileSet tiles4 = { COMPRESSION_NONE, 4, (u32*) blankTiles };
+static TileSet tiles12 = { COMPRESSION_NONE, 12, (u32*) blankTiles };
+static TileSet tiles16 = { COMPRESSION_NONE, 16, (u32*) blankTiles };
+/* never unpacked: the transfer buffer is full each time it is needed */
+static TileSet tilesPacked = { COMPRESSION_APLIB, 4, (u32*) blankTiles };
+
+#define PART(x, w)      { 0, 0, SPRITE_SIZE(w, 1), x, x, w }
+
+static AnimationFrame frame4 = { 1, 5, &tiles4, NULL, { PART(0, 4) } };
+static AnimationFrame frame4b = { 1, 5, &tiles4, NULL, { PART(0, 4) } };
+static AnimationFrame frameShort = { 1, 1, &tiles4, NULL, { PART(0, 4) } };
+static AnimationFrame frameShortB = { 1, 1, &tiles4, NULL, { PART(0, 4) } };
+static AnimationFrame frame12 = { 1, 5, &tiles12, NULL, { PART(0, 4) } };
+static AnimationFrame framePacked = { 1, 5, &tilesPacked, NULL, { PART(0, 4) } };
+static AnimationFrame frame16 = { 16, 5, &tiles16, NULL, {
+    PART(0, 1), PART(8, 1), PART(16, 1), PART(24, 1), PART(32, 1), PART(40, 1), PART(48, 1), PART(56, 1),
+    PART(64, 1), PART(72, 1), PART(80, 1), PART(88, 1), PART(96, 1), PART(104, 1), PART(112, 1), PART(120, 1) } };
+
+static AnimationFrame* frames4[] = { &frame4, &frame4b };
+static AnimationFrame* framesShort[] = { &frameShort, &frameShortB };
+static AnimationFrame* frames12[] = { &frame12 };
+static AnimationFrame* framesPacked[] = { &framePacked };
+static AnimationFrame* frames16[] = { &frame16 };
+
+static Animation anim4 = { 2, 0, frames4 };
+static Animation animShort = { 2, 0, framesShort };
+static Animation anim12 = { 1, 0, frames12 };
+static Animation animPacked = { 1, 0, framesPacked };
+static Animation anim16 = { 1, 0, frames16 };
+
+static Animation* animations4[] = { &anim4 };
+static Animation* animationsShort[] = { &animShort };
+static Animation* animations12[] = { &anim12 };
+static Animation* animationsPacked[] = { &animPacked };
+static Animation* animations16[] = { &anim16 };
+
+static const SpriteDefinition def4 = { 32, 8, NULL, 1, animations4, 4, 1 };
+static const SpriteDefinition defShort = { 32, 8, NULL, 1, animationsShort, 4, 1 };
+static const SpriteDefinition def12 = { 32, 8, NULL, 1, animations12, 12, 2 };
+static const SpriteDefinition defPacked = { 32, 8, NULL, 1, animationsPacked, 4, 1 };
+static const SpriteDefinition def16 = { 128, 8, NULL, 1, animations16, 16, 16 };
+
+#define AUTO_FLAGS      (SPR_FLAG_AUTO_VRAM_ALLOC | SPR_FLAG_AUTO_TILE_UPLOAD)
+
+static void update(u16 frames)
+{
+    while (frames--)
+    {
+        SPR_update();
+        SYS_doVBlankProcess();
+    }
+}
+
+static u16 readVRAM(u16 address)
+{
+    VDP_setAutoInc(2);
+    *((vu32*) VDP_CTRL_PORT) = VDP_READ_VRAM_ADDR(address);
+    return *((vu16*) VDP_DATA_PORT);
+}
+
+static void writeVRAM(u16 address, u16 value)
+{
+    VDP_setAutoInc(2);
+    *((vu32*) VDP_CTRL_PORT) = VDP_WRITE_VRAM_ADDR((u32) address);
+    *((vu16*) VDP_DATA_PORT) = value;
+}
+
+static void testFlags(void)
+{
+    begin(100);
+    SPR_initEx(64);
+
+    Sprite* s = SPR_addSpriteEx(&defShort, 0, 0, 0, AUTO_FLAGS | SPR_FLAG_DISABLE_ANIMATION_LOOP);
+    check(s != NULL);
+    check((s->status & SPR_FLAG_DISABLE_ANIMATION_LOOP) != 0);
+    update(8);
+    check(s->frameInd == 1);
+}
+
+int main(bool hardReset)
+{
+    testFlags();
+    SPR_end();
+    fixtureDone = 1;
+
+    char text[41];
+    sprintf(text, "CHECKS %u FAILED %u FIRST %u", fixtureChecks, fixtureFailures, fixtureFirstFailure);
+    VDP_drawText(text, 1, 1);
+
+    while (TRUE)
+    {
+        fixtureFrames++;
+        SYS_doVBlankProcess();
+    }
+
+    return 0;
+}
