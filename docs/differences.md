@@ -234,3 +234,17 @@ All of them are also upstream. Found by the code review, stage 3.
 Tests: the `system` and `badchecksum` emulator cases. The `SRAM_BASE` change was
 checked in the built code, no test builds with another base.
 Size: 4 bytes more in every fixture.
+
+## Controller fixes
+
+Also upstream. Found by the code review, stage 4.
+
+- `JOY_setSupport` from a light gun to another support left the gun hardware on:
+  HV counter latch, external interrupt and port direction. A pad on the port then
+  lost the buttons read with TH low. The gun is now turned off first.
+- `JOY_reset` with a light gun on left the HV counter latch and the external
+  interrupt on. It now turns the gun off.
+- `JOY_reset` had a block which never ran.
+- Size: 100 bytes less in every fixture.
+- Tests: the `joyapi` emulator case, with a Phaser. The Menacer and Justifier
+  paths share the code but are not tested. Not verified on hardware.

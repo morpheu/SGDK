@@ -357,8 +357,9 @@ s16  JOY_writeJoypadX(u16 joy, u16 pos);
  *      <b>...  </b>    = ...<br>
  *      <b>JOY_8</b>    = joypad 8 (only possible with 2 teamplayers connected)<br>
  *  \return joypad Y axis.<br>
- *      A mouse returns signed axis data. The change in this value indicates movement -<br>
- *      upwards for positive changes, or downwards for negative changes.<br>
+ *      A mouse returns signed axis data. The change in this value indicates movement.<br>
+ *      For a mouse plugged in the console, positive changes are downwards (as screen<br>
+ *      coordinates). For a mouse plugged in a TeamPlayer they are upwards.<br>
  *<br>
  *      A light gun returns the unsigned screen Y coordinate. This is not calibrated;<br>
  *      Calibration is left to the game to handle. The value is -1 if the gun is not<br>

@@ -142,3 +142,21 @@ The following come from reading the code and were not reproduced:
 - `SYS_getCPULoad` is wrong for 8 frames after more than 255 frames without
   `SYS_doVBlankProcess`, and above about 30 missed frames in 8.
 - `getTick` and `getSubTick` wrap after about 15 hours.
+
+## Controllers: observed in the stage 4 review, not changed
+
+The following come from reading the code and were not reproduced:
+
+- A mouse on a Team Player moves `JOY_readJoypadY` the opposite way of a mouse
+  on the console port. Kept on purpose, as changing either one breaks games which
+  work today; `joy.h` now says which way each one goes.
+- A mouse on the console port reads -1 instead of -256 when the sign bit is set
+  and the value is 0.
+- A pad unplugged from a 4-Way Play, or an unplugged Team Player, keeps its last
+  type and buttons.
+- A Team Player slot with an unknown type copies the previous controller.
+- The 4-Way Play needs the four direction bits to see a 6 button pad, `read6Btn`
+  only two, so some pads can read as 3 buttons there.
+- `JOY_setSupport(port, JOY_SUPPORT_OFF)` keeps the last buttons of the pad.
+- Only one port can use a light gun at a time.
+- `JOY_waitPress` with a controller number over 7 reads past the state array.

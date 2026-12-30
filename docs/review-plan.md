@@ -156,3 +156,20 @@ legacy parts of `error_a.s`. Not read: the debugger blob of `error_a.s`,
 
 The 23 cases of `test-mister` passed on a MiSTer (MegaDrive_20260603 core).
 Nothing was tested on a console.
+
+### Stage 4: controllers
+
+Read `joy.c` and `joy.h`.
+
+| Finding | Severity | Result |
+| --- | --- | --- |
+| Changing from a light gun to a pad support leaves the gun on | medium | fixed |
+| `JOY_reset` leaves an enabled light gun on | low | fixed |
+| Block of `JOY_reset` which never runs | none | removed |
+| Team Player mouse, stale states, 4-Way Play detection | low | recorded in [findings.md](findings.md) |
+
+The protocols of the adapters, the mouse, the guns and the trackball were only
+run in the emulator.
+
+The cases of `test-mister`, which have no controller input, passed on a MiSTer
+(MegaDrive_20260603 core).
