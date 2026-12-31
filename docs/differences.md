@@ -185,6 +185,11 @@ were found by building an existing game.
   Delete the generated `src/boot/` directory, after copying any changes made to
   `rom_head.c` into `src/rom_header.c`. Otherwise the old `sega.s` is assembled
   and the build fails on `out/rom_head.bin`.
+- `genesis.h` no longer declared `font_default` and `sgdk_logo`, so code using
+  them, or `font_lib` and `logo_lib`, did not build. This fork declares both
+  again (the `compat` emulator case). Upstream still lacks them.
+- `font_pal_default` is now the `u16` array `palette_grey`, not a `Palette`.
+  Code reading `font_pal_default.data` has to use `font_pal_default` itself.
 
 ## DMA, VDP and VRAM fixes
 

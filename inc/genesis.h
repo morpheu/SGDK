@@ -83,6 +83,10 @@
 #include "ext/link_cable.h"
 #endif
 
+// default resources of the library, declared here as in SGDK 2.11
+extern const TileSet font_default;
+extern const Bitmap sgdk_logo;
+
 // preserve compatibility with old resources name
 #define logo_lib sgdk_logo
 #define font_lib font_default

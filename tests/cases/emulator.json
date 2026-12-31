@@ -339,6 +339,13 @@
       "memory": { "last": {"fixtureDone": 1, "fixtureChecks": 9, "fixtureFailures": 0,
                            "fixtureFirstFailure": 0} } }
   },
+  "compat": {
+    "fixture": "compat",
+    "checkpoints": [120, 180],
+    "expect": { "counter_advance": 60,
+      "memory": { "last": {"fixtureDone": 1, "fixtureChecks": 5, "fixtureFailures": 0,
+                           "fixtureFirstFailure": 0} } }
+  },
   "system": {
     "fixture": "system",
     "checkpoints": [300, 360],
