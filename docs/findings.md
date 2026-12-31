@@ -34,6 +34,32 @@ updated upstream. They do not include the changes in
 [differences.md](differences.md). Windows users of this fork have to rebuild the
 library with `build_lib.bat`. The tests always build it from source.
 
+## Mega Space Manbow: comparison after the code review
+
+Game commit `1ce95fa`, `test-manbow`, Genesis Plus GX, NTSC, 9 stages with and
+without the visual options, 18 runs of 8700 VBlanks.
+
+| | SGDK 2.11 | fork at `7d502c4d` | difference |
+|---|---|---|---|
+| unpadded ROM, bytes | 4094910 | 4070368 | -24542 |
+| static RAM, bytes | 56567 | 56417 | -150 |
+| packaged ROM, bytes | 4194304 | 4194304 | 0 |
+| lost frames | 678 (0.43%) | 722 (0.46%) | +44 |
+| longest stall in frames, without / with options | 5 / 6 | 5 / 6 | 0 |
+
+Against upstream `d63c5bd2`, with the fork at `582579e2`: unpadded ROM 4071674
+to 4070368 bytes (-1306), static RAM 56421 to 56417 (-4), lost frames 672 to
+722. That game did not build with either SDK, because `font_default` was not
+declared, so this run used a copy of the game which declares it. The fork
+declares it since `7d502c4d`.
+
+Stage 6 looked worse than with 2.11, 55 to 82 lost frames. Over 12 runs with
+different ship movements, the same on both builds, fork minus 2.11 was -2.1 lost
+frames (standard deviation 4.5) without the visual options and -1.2 (11.6) with
+them, on counts of 18 to 51. So that difference is noise too. Stages 3 and 8
+also lost more frames in the single run and were not followed up. Screens which
+differ between 2.11 and the fork were not inspected.
+
 ## Mega Space Manbow: comparison of 2026-12-30
 
 Game commit `be1520f`, fork at `36971bd9`, `test-manbow`, Genesis Plus GX.
